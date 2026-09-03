@@ -1,1813 +1,2405 @@
 "use strict";
 
 /* =========================================================
-RISX GTI FRONTEND
-Production API
+   RISX PORTAL FRONTEND
+   Backend:
+   https://risxportal-backend.onrender.com/api
 ========================================================= */
 
 const API_BASE =
-"https://risxportal-backend.onrender.com/api";
+    "https://risxportal-backend.onrender.com/api";
 
-/* =========================================================
-STATE
-========================================================= */
 
-let currentUser = null;
-let selectedService = null;
-let pendingRegistrationEmail = "";
-let pendingRegistrationPassword = "";
-let pendingRegistrationName = "";
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
 
-/* =========================================================
-DOM HELPERS
-========================================================= */
+        /* =================================================
+           DOM
+        ================================================= */
 
-const $ = (id) => document.getElementById(id);
+        const loader =
+            document.getElementById("loader");
 
-function show(element) {
-if (element) element.style.display = "";
-}
+        const progressBar =
+            document.getElementById("progressBar");
 
-function hide(element) {
-if (element) element.style.display = "none";
-}
+        const particles =
+            document.getElementById("particles");
 
-function showModal(element) {
-if (element) element.classList.add("show");
-}
+        const loginButton =
+            document.getElementById("loginButton");
 
-function hideModal(element) {
-if (element) element.classList.remove("show");
-}
+        const heroLoginButton =
+            document.getElementById("heroLoginButton");
 
-function setMessage(element, message, success = false) {
-if (!element) return;
+        const logoutButton =
+            document.getElementById("logoutButton");
 
-```
-element.textContent = message || "";
-element.style.color = success ? "#6ee7a1" : "#ff8d98";
-```
+        const userArea =
+            document.getElementById("userArea");
 
-}
+        const navUserName =
+            document.getElementById("navUserName");
 
-function formatPrice(value) {
-const number = Number(value);
+        const dashboardNav =
+            document.getElementById("dashboardNav");
 
-```
-if (!Number.isFinite(number)) {
-    return "₹0";
-}
+        const ordersNav =
+            document.getElementById("ordersNav");
 
-return `₹${number.toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-})}`;
-```
+        const dashboard =
+            document.getElementById("dashboard");
 
-}
+        const ordersSection =
+            document.getElementById("orders");
 
-async function apiRequest(endpoint, options = {}) {
+        const profileName =
+            document.getElementById("profileName");
 
-```
-const token = localStorage.getItem("risx_token");
+        const profileEmail =
+            document.getElementById("profileEmail");
 
-const headers = {
-    "Content-Type": "application/json",
-    ...(options.headers || {})
-};
+        const profileRole =
+            document.getElementById("profileRole");
 
-if (token) {
-    headers.Authorization = `Bearer ${token}`;
-}
+        const profileInitial =
+            document.getElementById("profileInitial");
 
-const response = await fetch(
-    `${API_BASE}${endpoint}`,
-    {
-        ...options,
-        headers
-    }
-);
-
-let data = {};
-
-try {
-    data = await response.json();
-} catch {
-    data = {};
-}
-
-if (!response.ok) {
-
-    const error = new Error(
-        data.message ||
-        data.error ||
-        `Request failed with status ${response.status}`
-    );
-
-    error.status = response.status;
-    error.data = data;
-
-    throw error;
-}
-
-return data;
-```
-
-}
-
-/* =========================================================
-LOADER
-========================================================= */
-
-window.addEventListener("load", () => {
-
-```
-setTimeout(() => {
-
-    const loader = $("loader");
-
-    if (loader) {
-        loader.classList.add("hidden");
-    }
-
-}, 500);
-```
-
-});
-
-/* =========================================================
-SCROLL PROGRESS
-========================================================= */
-
-window.addEventListener("scroll", () => {
-
-```
-const progress = $("progressBar");
-
-if (!progress) return;
-
-const scrollTop =
-    window.scrollY;
-
-const height =
-    document.documentElement.scrollHeight -
-    window.innerHeight;
-
-const percent =
-    height > 0
-        ? (scrollTop / height) * 100
-        : 0;
-
-progress.style.width =
-    `${percent}%`;
-```
-
-});
-
-/* =========================================================
-MOBILE MENU
-========================================================= */
-
-$("mobileMenuButton")?.addEventListener(
-"click",
-() => {
-
-```
-    $("navLinks")?.classList.toggle("open");
-
-}
-```
-
-);
-
-document.querySelectorAll(".nav-links a").forEach(link => {
-
-```
-link.addEventListener("click", () => {
-
-    $("navLinks")?.classList.remove("open");
-
-});
-```
-
-});
-
-/* =========================================================
-AUTH UI
-========================================================= */
-
-function openAuth() {
-
-```
-showModal($("authModal"));
-
-showLoginView();
-```
-
-}
-
-function closeAuth() {
-
-```
-hideModal($("authModal"));
-```
-
-}
-
-function showLoginView() {
-
-```
-show($("loginFormContainer"));
-
-hide($("registerFormContainer"));
-
-hide($("otpFormContainer"));
-```
-
-}
-
-function showRegisterView() {
-
-```
-hide($("loginFormContainer"));
-
-show($("registerFormContainer"));
-
-hide($("otpFormContainer"));
-```
-
-}
-
-function showOtpView(email) {
-
-```
-hide($("loginFormContainer"));
-
-hide($("registerFormContainer"));
-
-show($("otpFormContainer"));
-
-if ($("otpEmailDisplay")) {
-    $("otpEmailDisplay").textContent =
-        email;
-}
-
-$("otpInput")?.focus();
-```
-
-}
-
-$("loginButton")?.addEventListener(
-"click",
-openAuth
-);
-
-$("closeAuth")?.addEventListener(
-"click",
-closeAuth
-);
-
-$("showRegister")?.addEventListener(
-"click",
-() => {
-
-```
-    $("registerMessage").textContent = "";
-
-    showRegisterView();
-
-}
-```
-
-);
-
-$("showLogin")?.addEventListener(
-"click",
-() => {
-
-```
-    $("loginMessage").textContent = "";
-
-    showLoginView();
-
-}
-```
-
-);
-
-$("backToRegister")?.addEventListener(
-"click",
-() => {
-
-```
-    showRegisterView();
-
-}
-```
-
-);
-
-/* =========================================================
-REGISTER
-========================================================= */
-
-$("registerForm")?.addEventListener(
-"submit",
-async (event) => {
-
-```
-    event.preventDefault();
-
-    const button =
-        $("registerSubmit");
-
-    const name =
-        $("registerName").value.trim();
-
-    const email =
-        $("registerEmail").value.trim();
-
-    const password =
-        $("registerPassword").value;
-
-    setMessage(
-        $("registerMessage"),
-        ""
-    );
-
-    if (!name) {
-        setMessage(
-            $("registerMessage"),
-            "Please enter your name."
-        );
-        return;
-    }
-
-    if (!email) {
-        setMessage(
-            $("registerMessage"),
-            "Please enter your email."
-        );
-        return;
-    }
-
-    if (password.length < 6) {
-        setMessage(
-            $("registerMessage"),
-            "Password must be at least 6 characters."
-        );
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Creating...";
-
-    try {
-
-        const data =
-            await apiRequest(
-                "/auth/register",
-                {
-                    method: "POST",
-                    body: JSON.stringify({
-                        name,
-                        email,
-                        password
-                    })
-                }
+        const dashboardOrdersButton =
+            document.getElementById(
+                "dashboardOrdersButton"
             );
 
-        pendingRegistrationName = name;
-        pendingRegistrationEmail = email;
-        pendingRegistrationPassword = password;
 
-        showOtpView(email);
+        /* =================================================
+           AUTH
+        ================================================= */
 
-        setMessage(
-            $("otpMessage"),
-            data.message ||
-            "OTP sent to your email.",
-            true
-        );
+        const authModal =
+            document.getElementById("authModal");
 
-    } catch (error) {
+        const closeAuth =
+            document.getElementById("closeAuth");
 
-        console.error(
-            "Registration error:",
-            error
-        );
-
-        setMessage(
-            $("registerMessage"),
-            error.message ||
-            "Registration failed."
-        );
-
-    } finally {
-
-        button.disabled = false;
-        button.textContent =
-            "Create Account";
-
-    }
-
-}
-```
-
-);
-
-/* =========================================================
-OTP VERIFY
-========================================================= */
-
-$("otpForm")?.addEventListener(
-"submit",
-async (event) => {
-
-```
-    event.preventDefault();
-
-    const button =
-        $("verifyOtpButton");
-
-    const otp =
-        $("otpInput").value.trim();
-
-    if (!/^\d{6}$/.test(otp)) {
-
-        setMessage(
-            $("otpMessage"),
-            "Enter a valid 6-digit OTP."
-        );
-
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Verifying...";
-
-    try {
-
-        const data =
-            await apiRequest(
-                "/auth/verify-otp",
-                {
-                    method: "POST",
-                    body: JSON.stringify({
-                        email:
-                            pendingRegistrationEmail,
-                        otp
-                    })
-                }
+        const loginFormContainer =
+            document.getElementById(
+                "loginFormContainer"
             );
 
-        setMessage(
-            $("otpMessage"),
-            data.message ||
-            "Email verified successfully.",
-            true
-        );
-
-        /*
-         * Some backends automatically create/login
-         * the user after OTP verification.
-         */
-        if (data.token) {
-
-            saveSession(
-                data.token,
-                data.user
+        const registerFormContainer =
+            document.getElementById(
+                "registerFormContainer"
             );
 
-            closeAuth();
+        const otpFormContainer =
+            document.getElementById(
+                "otpFormContainer"
+            );
 
-            return;
+        const loginForm =
+            document.getElementById("loginForm");
+
+        const registerForm =
+            document.getElementById(
+                "registerForm"
+            );
+
+        const otpForm =
+            document.getElementById("otpForm");
+
+        const showRegister =
+            document.getElementById(
+                "showRegister"
+            );
+
+        const showLogin =
+            document.getElementById(
+                "showLogin"
+            );
+
+        const backToRegister =
+            document.getElementById(
+                "backToRegister"
+            );
+
+        const resendOtpButton =
+            document.getElementById(
+                "resendOtpButton"
+            );
+
+        const verifyOtpButton =
+            document.getElementById(
+                "verifyOtpButton"
+            );
+
+        const otpInput =
+            document.getElementById("otpInput");
+
+        const otpEmailDisplay =
+            document.getElementById(
+                "otpEmailDisplay"
+            );
+
+        const loginMessage =
+            document.getElementById(
+                "loginMessage"
+            );
+
+        const registerMessage =
+            document.getElementById(
+                "registerMessage"
+            );
+
+        const otpMessage =
+            document.getElementById(
+                "otpMessage"
+            );
+
+
+        /* =================================================
+           SERVICES
+        ================================================= */
+
+        const servicesGrid =
+            document.getElementById(
+                "servicesGrid"
+            );
+
+
+        /* =================================================
+           ORDER
+        ================================================= */
+
+        const orderModal =
+            document.getElementById(
+                "orderModal"
+            );
+
+        const closeOrder =
+            document.getElementById(
+                "closeOrder"
+            );
+
+        const orderForm =
+            document.getElementById(
+                "orderForm"
+            );
+
+        const orderServiceName =
+            document.getElementById(
+                "orderServiceName"
+            );
+
+        const orderServicePrice =
+            document.getElementById(
+                "orderServicePrice"
+            );
+
+        const customerName =
+            document.getElementById(
+                "customerName"
+            );
+
+        const customerMobile =
+            document.getElementById(
+                "customerMobile"
+            );
+
+        const customerInstagram =
+            document.getElementById(
+                "customerInstagram"
+            );
+
+        const customerEmail =
+            document.getElementById(
+                "customerEmail"
+            );
+
+        const orderQuantity =
+            document.getElementById(
+                "orderQuantity"
+            );
+
+        const orderTotal =
+            document.getElementById(
+                "orderTotal"
+            );
+
+        const confirmOrder =
+            document.getElementById(
+                "confirmOrder"
+            );
+
+        const orderMessage =
+            document.getElementById(
+                "orderMessage"
+            );
+
+
+        /* =================================================
+           ORDERS
+        ================================================= */
+
+        const ordersContainer =
+            document.getElementById(
+                "ordersContainer"
+            );
+
+        const refreshOrders =
+            document.getElementById(
+                "refreshOrders"
+            );
+
+
+        /* =================================================
+           STATE
+        ================================================= */
+
+        let currentUser = null;
+
+        let selectedService = null;
+
+
+        /* =================================================
+           SAFE JSON RESPONSE
+        ================================================= */
+
+        async function getResponseData(response) {
+
+            const contentType =
+                response.headers.get(
+                    "content-type"
+                ) || "";
+
+            if (
+                contentType.includes(
+                    "application/json"
+                )
+            ) {
+
+                return response.json();
+            }
+
+            const text =
+                await response.text();
+
+            return {
+                message:
+                    text ||
+                    `Request failed with status ${response.status}`
+            };
         }
 
-        /*
-         * If verification only creates the account,
-         * automatically login using the credentials.
-         */
-        if (
-            pendingRegistrationEmail &&
-            pendingRegistrationPassword
-        ) {
+
+        /* =================================================
+           LOADER
+        ================================================= */
+
+        window.addEventListener(
+            "load",
+            () => {
+
+                setTimeout(
+                    () => {
+
+                        if (!loader) {
+                            return;
+                        }
+
+                        loader.style.opacity = "0";
+                        loader.style.visibility =
+                            "hidden";
+
+                    },
+                    500
+                );
+
+            }
+        );
+
+
+        /* =================================================
+           PARTICLES
+        ================================================= */
+
+        function createParticles() {
+
+            if (!particles) {
+                return;
+            }
+
+            particles.innerHTML = "";
+
+            for (
+                let i = 0;
+                i < 35;
+                i++
+            ) {
+
+                const particle =
+                    document.createElement(
+                        "span"
+                    );
+
+                particle.style.left =
+                    `${Math.random() * 100}%`;
+
+                particle.style.animationDuration =
+                    `${10 + Math.random() * 15}s`;
+
+                particle.style.animationDelay =
+                    `${Math.random() * 10}s`;
+
+                particles.appendChild(
+                    particle
+                );
+            }
+        }
+
+        createParticles();
+
+
+        /* =================================================
+           SCROLL PROGRESS
+        ================================================= */
+
+        window.addEventListener(
+            "scroll",
+            () => {
+
+                if (!progressBar) {
+                    return;
+                }
+
+                const height =
+                    document.documentElement
+                        .scrollHeight -
+                    window.innerHeight;
+
+                const progress =
+                    height > 0
+                        ? (
+                            window.scrollY /
+                            height
+                        ) * 100
+                        : 0;
+
+                progressBar.style.width =
+                    `${progress}%`;
+
+            }
+        );
+
+
+        /* =================================================
+           STORAGE
+        ================================================= */
+
+        function getToken() {
+
+            return localStorage.getItem(
+                "risx_token"
+            );
+        }
+
+
+        function getStoredUser() {
+
+            const value =
+                localStorage.getItem(
+                    "risx_user"
+                );
+
+            if (!value) {
+                return null;
+            }
 
             try {
 
-                const loginData =
-                    await apiRequest(
-                        "/auth/login",
-                        {
-                            method: "POST",
-                            body: JSON.stringify({
-                                email:
-                                    pendingRegistrationEmail,
-                                password:
-                                    pendingRegistrationPassword
-                            })
-                        }
+                return JSON.parse(value);
+
+            } catch (error) {
+
+                console.error(
+                    "Stored user parse error:",
+                    error
+                );
+
+                return null;
+            }
+        }
+
+
+        function saveAuth(token, user) {
+
+            if (!token || !user) {
+                throw new Error(
+                    "Invalid authentication data."
+                );
+            }
+
+            localStorage.setItem(
+                "risx_token",
+                token
+            );
+
+            localStorage.setItem(
+                "risx_user",
+                JSON.stringify(user)
+            );
+
+            currentUser = user;
+        }
+
+
+        function clearAuth() {
+
+            localStorage.removeItem(
+                "risx_token"
+            );
+
+            localStorage.removeItem(
+                "risx_user"
+            );
+
+            currentUser = null;
+        }
+
+
+        /* =================================================
+           NAVBAR
+        ================================================= */
+
+        function updateNavbar() {
+
+            const loggedIn =
+                Boolean(currentUser);
+
+
+            if (loginButton) {
+
+                loginButton.style.display =
+                    loggedIn
+                        ? "none"
+                        : "inline-flex";
+            }
+
+
+            if (userArea) {
+
+                userArea.style.display =
+                    loggedIn
+                        ? "flex"
+                        : "none";
+            }
+
+
+            if (dashboardNav) {
+
+                dashboardNav.style.display =
+                    loggedIn
+                        ? "inline"
+                        : "none";
+            }
+
+
+            if (ordersNav) {
+
+                ordersNav.style.display =
+                    loggedIn
+                        ? "inline"
+                        : "none";
+            }
+
+
+            if (dashboard) {
+
+                dashboard.style.display =
+                    loggedIn
+                        ? "block"
+                        : "none";
+            }
+
+
+            if (ordersSection) {
+
+                ordersSection.style.display =
+                    loggedIn
+                        ? "block"
+                        : "none";
+            }
+
+
+            if (!loggedIn) {
+                return;
+            }
+
+
+            const name =
+                currentUser.name ||
+                "User";
+
+
+            if (navUserName) {
+
+                navUserName.textContent =
+                    name;
+            }
+
+
+            if (profileName) {
+
+                profileName.textContent =
+                    name;
+            }
+
+
+            if (profileEmail) {
+
+                profileEmail.textContent =
+                    currentUser.email || "";
+            }
+
+
+            if (profileRole) {
+
+                profileRole.textContent =
+                    currentUser.role ||
+                    "CUSTOMER";
+            }
+
+
+            if (profileInitial) {
+
+                profileInitial.textContent =
+                    name.charAt(0)
+                        .toUpperCase();
+            }
+        }
+
+
+        /* =================================================
+           MESSAGES
+        ================================================= */
+
+        function showMessage(
+            element,
+            message,
+            success = false
+        ) {
+
+            if (!element) {
+                return;
+            }
+
+            element.textContent =
+                message;
+
+            element.className =
+                success
+                    ? "auth-message message-success"
+                    : "auth-message message-error";
+        }
+
+
+        function clearMessage(element) {
+
+            if (!element) {
+                return;
+            }
+
+            element.textContent = "";
+
+            element.className =
+                "auth-message";
+        }
+
+
+        function showLoginMessage(
+            message,
+            success = false
+        ) {
+
+            showMessage(
+                loginMessage,
+                message,
+                success
+            );
+        }
+
+
+        function showRegisterMessage(
+            message,
+            success = false
+        ) {
+
+            showMessage(
+                registerMessage,
+                message,
+                success
+            );
+        }
+
+
+        function showOtpMessage(
+            message,
+            success = false
+        ) {
+
+            showMessage(
+                otpMessage,
+                message,
+                success
+            );
+        }
+
+
+        function showOrderMessage(
+            message,
+            success = false
+        ) {
+
+            showMessage(
+                orderMessage,
+                message,
+                success
+            );
+        }
+
+
+        /* =================================================
+           AUTH MODAL
+        ================================================= */
+
+        function openAuthModal() {
+
+            if (!authModal) {
+                return;
+            }
+
+            authModal.classList.add(
+                "active"
+            );
+
+            document.body.classList.add(
+                "modal-open"
+            );
+
+            showLoginForm();
+        }
+
+
+        function closeAuthModal() {
+
+            if (!authModal) {
+                return;
+            }
+
+            authModal.classList.remove(
+                "active"
+            );
+
+            document.body.classList.remove(
+                "modal-open"
+            );
+        }
+
+
+        function showLoginForm() {
+
+            loginFormContainer?.classList.remove(
+                "hidden"
+            );
+
+            registerFormContainer?.classList.add(
+                "hidden"
+            );
+
+            otpFormContainer?.classList.add(
+                "hidden"
+            );
+
+            clearMessage(
+                loginMessage
+            );
+        }
+
+
+        function showRegisterForm() {
+
+            loginFormContainer?.classList.add(
+                "hidden"
+            );
+
+            registerFormContainer?.classList.remove(
+                "hidden"
+            );
+
+            otpFormContainer?.classList.add(
+                "hidden"
+            );
+
+            clearMessage(
+                registerMessage
+            );
+        }
+
+
+        function showOtpForm(email) {
+
+            loginFormContainer?.classList.add(
+                "hidden"
+            );
+
+            registerFormContainer?.classList.add(
+                "hidden"
+            );
+
+            otpFormContainer?.classList.remove(
+                "hidden"
+            );
+
+
+            sessionStorage.setItem(
+                "risx_verification_email",
+                email
+            );
+
+
+            if (otpEmailDisplay) {
+
+                otpEmailDisplay.textContent =
+                    `Enter the OTP sent to ${email}`;
+            }
+
+
+            if (otpInput) {
+
+                otpInput.value = "";
+
+                setTimeout(
+                    () => otpInput.focus(),
+                    100
+                );
+            }
+
+
+            clearMessage(
+                otpMessage
+            );
+        }
+
+
+        /* =================================================
+           AUTH EVENTS
+        ================================================= */
+
+        loginButton?.addEventListener(
+            "click",
+            openAuthModal
+        );
+
+
+        heroLoginButton?.addEventListener(
+            "click",
+            openAuthModal
+        );
+
+
+        closeAuth?.addEventListener(
+            "click",
+            closeAuthModal
+        );
+
+
+        showRegister?.addEventListener(
+            "click",
+            showRegisterForm
+        );
+
+
+        showLogin?.addEventListener(
+            "click",
+            showLoginForm
+        );
+
+
+        backToRegister?.addEventListener(
+            "click",
+            () => {
+
+                sessionStorage.removeItem(
+                    "risx_verification_email"
+                );
+
+                showRegisterForm();
+
+            }
+        );
+
+
+        authModal?.addEventListener(
+            "click",
+            event => {
+
+                if (
+                    event.target ===
+                    authModal
+                ) {
+
+                    closeAuthModal();
+                }
+            }
+        );
+
+
+        /* =================================================
+           REGISTER
+        ================================================= */
+
+        registerForm?.addEventListener(
+            "submit",
+            async event => {
+
+                event.preventDefault();
+
+                const name =
+                    document.getElementById(
+                        "registerName"
+                    )?.value
+                        .trim();
+
+                const email =
+                    document.getElementById(
+                        "registerEmail"
+                    )?.value
+                        .trim()
+                        .toLowerCase();
+
+                const password =
+                    document.getElementById(
+                        "registerPassword"
+                    )?.value;
+
+
+                if (
+                    !name ||
+                    !email ||
+                    !password
+                ) {
+
+                    showRegisterMessage(
+                        "Please fill all fields."
                     );
-
-                if (loginData.token) {
-
-                    saveSession(
-                        loginData.token,
-                        loginData.user
-                    );
-
-                    closeAuth();
 
                     return;
                 }
 
-            } catch (loginError) {
 
-                console.warn(
-                    "Automatic login failed:",
-                    loginError
-                );
+                if (
+                    password.length < 6
+                ) {
 
-            }
-        }
-
-        setTimeout(() => {
-
-            showLoginView();
-
-            setMessage(
-                $("loginMessage"),
-                "Email verified. Please login.",
-                true
-            );
-
-        }, 700);
-
-    } catch (error) {
-
-        console.error(
-            "OTP verification error:",
-            error
-        );
-
-        setMessage(
-            $("otpMessage"),
-            error.message ||
-            "OTP verification failed."
-        );
-
-    } finally {
-
-        button.disabled = false;
-        button.textContent =
-            "Verify Email";
-
-    }
-
-}
-```
-
-);
-
-/* =========================================================
-RESEND OTP
-========================================================= */
-
-$("resendOtpButton")?.addEventListener(
-"click",
-async () => {
-
-```
-    if (!pendingRegistrationEmail) {
-        setMessage(
-            $("otpMessage"),
-            "Registration email not found."
-        );
-        return;
-    }
-
-    const button =
-        $("resendOtpButton");
-
-    button.disabled = true;
-    button.textContent = "Sending...";
-
-    try {
-
-        const data =
-            await apiRequest(
-                "/auth/resend-otp",
-                {
-                    method: "POST",
-                    body: JSON.stringify({
-                        email:
-                            pendingRegistrationEmail
-                    })
-                }
-            );
-
-        setMessage(
-            $("otpMessage"),
-            data.message ||
-            "OTP sent again.",
-            true
-        );
-
-    } catch (error) {
-
-        setMessage(
-            $("otpMessage"),
-            error.message ||
-            "Could not resend OTP."
-        );
-
-    } finally {
-
-        button.disabled = false;
-        button.textContent =
-            "Resend OTP";
-
-    }
-
-}
-```
-
-);
-
-/* =========================================================
-LOGIN
-========================================================= */
-
-$("loginForm")?.addEventListener(
-"submit",
-async (event) => {
-
-```
-    event.preventDefault();
-
-    const button =
-        $("loginSubmit");
-
-    const email =
-        $("loginEmail").value.trim();
-
-    const password =
-        $("loginPassword").value;
-
-    setMessage(
-        $("loginMessage"),
-        ""
-    );
-
-    button.disabled = true;
-    button.textContent = "Logging in...";
-
-    try {
-
-        const data =
-            await apiRequest(
-                "/auth/login",
-                {
-                    method: "POST",
-                    body: JSON.stringify({
-                        email,
-                        password
-                    })
-                }
-            );
-
-        if (!data.token) {
-            throw new Error(
-                "Login succeeded but no authentication token was returned."
-            );
-        }
-
-        saveSession(
-            data.token,
-            data.user
-        );
-
-        closeAuth();
-
-    } catch (error) {
-
-        console.error(
-            "Login error:",
-            error
-        );
-
-        setMessage(
-            $("loginMessage"),
-            error.message ||
-            "Login failed."
-        );
-
-    } finally {
-
-        button.disabled = false;
-        button.textContent =
-            "Login";
-
-    }
-
-}
-```
-
-);
-
-/* =========================================================
-SESSION
-========================================================= */
-
-function saveSession(token, user = null) {
-
-```
-localStorage.setItem(
-    "risx_token",
-    token
-);
-
-if (user) {
-
-    localStorage.setItem(
-        "risx_user",
-        JSON.stringify(user)
-    );
-
-    currentUser = user;
-
-}
-
-updateAuthUI();
-
-loadCurrentUser();
-```
-
-}
-
-function logout() {
-
-```
-localStorage.removeItem(
-    "risx_token"
-);
-
-localStorage.removeItem(
-    "risx_user"
-);
-
-currentUser = null;
-
-updateAuthUI();
-
-hide($("dashboard"));
-hide($("orders"));
-
-window.location.hash = "#home";
-```
-
-}
-
-$("logoutButton")?.addEventListener(
-"click",
-logout
-);
-
-function updateAuthUI() {
-
-```
-const token =
-    localStorage.getItem("risx_token");
-
-if (!token) {
-
-    show($("loginButton"));
-    hide($("userArea"));
-    hide($("ordersNav"));
-    hide($("dashboard"));
-    hide($("orders"));
-
-    return;
-}
-
-hide($("loginButton"));
-show($("userArea"));
-show($("ordersNav"));
-show($("dashboard"));
-
-if (currentUser) {
-
-    const name =
-        currentUser.name ||
-        currentUser.email ||
-        "User";
-
-    $("navUserName").textContent =
-        name;
-
-    $("profileName").textContent =
-        currentUser.name ||
-        "User";
-
-    $("profileEmail").textContent =
-        currentUser.email ||
-        "";
-
-    $("profileRole").textContent =
-        currentUser.role ||
-        "CUSTOMER";
-}
-```
-
-}
-
-/* =========================================================
-LOAD CURRENT USER
-========================================================= */
-
-async function loadCurrentUser() {
-
-```
-const token =
-    localStorage.getItem("risx_token");
-
-if (!token) return;
-
-try {
-
-    const data =
-        await apiRequest(
-            "/auth/me"
-        );
-
-    const user =
-        data.user ||
-        data;
-
-    if (user) {
-
-        currentUser = user;
-
-        localStorage.setItem(
-            "risx_user",
-            JSON.stringify(user)
-        );
-
-    }
-
-    updateAuthUI();
-
-} catch (error) {
-
-    console.warn(
-        "Could not load current user:",
-        error
-    );
-
-    /*
-     * A 401/403 means the token is no longer valid.
-     */
-    if (
-        error.status === 401 ||
-        error.status === 403
-    ) {
-
-        logout();
-
-    }
-
-}
-```
-
-}
-
-/* =========================================================
-LOAD SERVICES
-========================================================= */
-
-async function loadServices() {
-
-```
-const grid =
-    $("servicesGrid");
-
-if (!grid) return;
-
-grid.innerHTML = `
-    <div class="glass loading-services">
-        <div class="loader-circle"></div>
-        <p>Loading services...</p>
-    </div>
-`;
-
-try {
-
-    const data =
-        await apiRequest(
-            "/services"
-        );
-
-    const services =
-        Array.isArray(data)
-            ? data
-            : data.services || [];
-
-    if (!services.length) {
-
-        grid.innerHTML = `
-            <div class="glass loading-services">
-                <p>No services are currently available.</p>
-            </div>
-        `;
-
-        return;
-    }
-
-    grid.innerHTML =
-        services.map(
-            createServiceCard
-        ).join("");
-
-    document
-        .querySelectorAll(
-            ".service-order-btn"
-        )
-        .forEach(button => {
-
-            button.addEventListener(
-                "click",
-                () => {
-
-                    const id =
-                        Number(
-                            button.dataset.serviceId
-                        );
-
-                    const service =
-                        services.find(
-                            item =>
-                                Number(item.id) === id
-                        );
-
-                    if (service) {
-                        startServiceOrder(
-                            service
-                        );
-                    }
-
-                }
-            );
-
-        });
-
-} catch (error) {
-
-    console.error(
-        "Services error:",
-        error
-    );
-
-    grid.innerHTML = `
-        <div class="glass loading-services">
-            <p>Unable to load services.</p>
-            <button
-                class="service-order-btn"
-                onclick="loadServices()">
-                Try Again
-            </button>
-        </div>
-    `;
-
-}
-```
-
-}
-
-function createServiceCard(service) {
-
-```
-const id =
-    Number(service.id);
-
-const name =
-    escapeHTML(
-        service.name ||
-        "Service"
-    );
-
-const description =
-    escapeHTML(
-        service.description ||
-        "Professional digital service."
-    );
-
-const price =
-    formatPrice(
-        service.price
-    );
-
-return `
-    <article class="glass service-card">
-
-        <div class="service-icon">
-            <i class="fas fa-layer-group"></i>
-        </div>
-
-        <h3>${name}</h3>
-
-        <p>${description}</p>
-
-        <div class="service-price">
-            ${price}
-            <small> / unit</small>
-        </div>
-
-        <button
-            class="service-order-btn"
-            data-service-id="${id}"
-            type="button">
-
-            Order Now
-
-        </button>
-
-    </article>
-`;
-```
-
-}
-
-/* =========================================================
-SERVICE ORDER START
-========================================================= */
-
-function startServiceOrder(service) {
-
-```
-const token =
-    localStorage.getItem("risx_token");
-
-if (!token) {
-
-    selectedService = service;
-
-    openAuth();
-
-    setMessage(
-        $("loginMessage"),
-        "Please login to place an order."
-    );
-
-    return;
-}
-
-selectedService = service;
-
-/*
- * If service has formSchema, build the form.
- * Otherwise still show a basic quantity/order form.
- */
-openCustomerForm(service);
-```
-
-}
-
-/* =========================================================
-CUSTOMER FORM
-========================================================= */
-
-function openCustomerForm(service) {
-
-```
-if (!service) return;
-
-selectedService = service;
-
-$("dynamicServiceName").textContent =
-    service.name || "Service";
-
-$("dynamicServicePrice").textContent =
-    formatPrice(service.price);
-
-$("dynamicQuantity").value = 1;
-
-setMessage(
-    $("customerFormMessage"),
-    ""
-);
-
-buildDynamicCustomerFields(
-    service.formSchema
-);
-
-updateDynamicTotal();
-
-showModal(
-    $("customerFormModal")
-);
-```
-
-}
-
-$("closeCustomerForm")?.addEventListener(
-"click",
-() => {
-
-```
-    hideModal(
-        $("customerFormModal")
-    );
-
-}
-```
-
-);
-
-$("dynamicQuantity")?.addEventListener(
-"input",
-updateDynamicTotal
-);
-
-function updateDynamicTotal() {
-
-```
-if (!selectedService) return;
-
-let quantity =
-    Number(
-        $("dynamicQuantity")?.value
-    );
-
-if (
-    !Number.isFinite(quantity) ||
-    quantity < 1
-) {
-    quantity = 1;
-}
-
-const price =
-    Number(selectedService.price) || 0;
-
-const total =
-    price * quantity;
-
-if ($("dynamicOrderTotal")) {
-
-    $("dynamicOrderTotal").textContent =
-        formatPrice(total);
-
-}
-```
-
-}
-
-/* =========================================================
-DYNAMIC FORM SCHEMA
-========================================================= */
-
-function buildDynamicCustomerFields(formSchema) {
-
-```
-const container =
-    $("dynamicCustomerFields");
-
-if (!container) return;
-
-container.innerHTML = "";
-
-const fields =
-    normalizeFormSchema(
-        formSchema
-    );
-
-if (!fields.length) {
-
-    container.innerHTML = `
-        <div class="empty-state">
-            No additional information is required.
-        </div>
-    `;
-
-    return;
-}
-
-fields.forEach(
-    (field, index) => {
-
-        const wrapper =
-            document.createElement(
-                "div"
-            );
-
-        wrapper.className =
-            "dynamic-field";
-
-        const id =
-            `customerField_${index}`;
-
-        const label =
-            document.createElement(
-                "label"
-            );
-
-        label.htmlFor = id;
-
-        label.textContent =
-            field.label ||
-            field.name ||
-            `Information ${index + 1}`;
-
-        wrapper.appendChild(label);
-
-        let input;
-
-        const type =
-            String(
-                field.type ||
-                "text"
-            ).toLowerCase();
-
-        if (type === "textarea") {
-
-            input =
-                document.createElement(
-                    "textarea"
-                );
-
-            input.rows = 4;
-
-        } else if (
-            type === "select" &&
-            Array.isArray(field.options)
-        ) {
-
-            input =
-                document.createElement(
-                    "select"
-                );
-
-            input.innerHTML = `
-                <option value="">
-                    Select an option
-                </option>
-            `;
-
-            field.options.forEach(
-                option => {
-
-                    const optionElement =
-                        document.createElement(
-                            "option"
-                        );
-
-                    if (
-                        typeof option === "object"
-                    ) {
-
-                        optionElement.value =
-                            option.value ??
-                            option.label ??
-                            "";
-
-                        optionElement.textContent =
-                            option.label ??
-                            option.value ??
-                            "";
-
-                    } else {
-
-                        optionElement.value =
-                            option;
-
-                        optionElement.textContent =
-                            option;
-
-                    }
-
-                    input.appendChild(
-                        optionElement
+                    showRegisterMessage(
+                        "Password must be at least 6 characters."
                     );
 
+                    return;
                 }
-            );
 
-        } else {
 
-            input =
-                document.createElement(
-                    "input"
-                );
+                const submitButton =
+                    document.getElementById(
+                        "registerSubmit"
+                    );
 
-            const safeTypes = [
-                "text",
-                "email",
-                "number",
-                "tel",
-                "url",
-                "date"
-            ];
 
-            input.type =
-                safeTypes.includes(type)
-                    ? type
-                    : "text";
+                try {
 
-        }
+                    if (submitButton) {
 
-        input.id = id;
+                        submitButton.disabled =
+                            true;
 
-        input.name =
-            field.name ||
-            `field_${index + 1}`;
-
-        input.placeholder =
-            field.placeholder ||
-            "";
-
-        if (field.required) {
-            input.required = true;
-        }
-
-        if (field.minLength) {
-            input.minLength =
-                Number(field.minLength);
-        }
-
-        if (field.maxLength) {
-            input.maxLength =
-                Number(field.maxLength);
-        }
-
-        if (field.min !== undefined) {
-            input.min =
-                Number(field.min);
-        }
-
-        if (field.max !== undefined) {
-            input.max =
-                Number(field.max);
-        }
-
-        wrapper.appendChild(input);
-
-        container.appendChild(wrapper);
-
-    }
-);
-```
-
-}
-
-/*
-
-* Supports several common schema formats:
-*
-* [
-* {
-* ```
-   name: "username",
-  ```
-* ```
-   label: "Username",
-  ```
-* ```
-   type: "text",
-  ```
-* ```
-   required: true
-  ```
-* }
-* ]
-*
-* OR:
-*
-* {
-* fields: [...]
-* }
-*
-* OR:
-*
-* {
-* username: {
-* ```
-   type: "text",
-  ```
-* ```
-   required: true
-  ```
-* }
-* }
-  */
-
-function normalizeFormSchema(schema) {
-
-```
-if (!schema) {
-    return [];
-}
-
-if (Array.isArray(schema)) {
-    return schema.filter(
-        item =>
-            item &&
-            typeof item === "object"
-    );
-}
-
-if (
-    typeof schema === "object" &&
-    Array.isArray(schema.fields)
-) {
-
-    return schema.fields.filter(
-        item =>
-            item &&
-            typeof item === "object"
-    );
-
-}
-
-if (typeof schema === "object") {
-
-    return Object.entries(
-        schema
-    ).map(
-        ([name, config]) => {
-
-            if (
-                typeof config === "string"
-            ) {
-
-                return {
-                    name,
-                    label: config,
-                    type: "text"
-                };
-
-            }
-
-            if (
-                typeof config === "object" &&
-                config !== null
-            ) {
-
-                return {
-                    name,
-                    ...config
-                };
-
-            }
-
-            return {
-                name,
-                label: name,
-                type: "text"
-            };
-
-        }
-    );
-
-}
-
-return [];
-```
-
-}
-
-/* =========================================================
-CUSTOMER FORM SUBMIT
-========================================================= */
-
-$("customerForm")?.addEventListener(
-"submit",
-async (event) => {
-
-```
-    event.preventDefault();
-
-    if (!selectedService) {
-
-        setMessage(
-            $("customerFormMessage"),
-            "Please select a service."
-        );
-
-        return;
-    }
-
-    const button =
-        $("customerFormSubmit");
-
-    const quantity =
-        Number(
-            $("dynamicQuantity").value
-        );
-
-    if (
-        !Number.isInteger(quantity) ||
-        quantity < 1
-    ) {
-
-        setMessage(
-            $("customerFormMessage"),
-            "Quantity must be at least 1."
-        );
-
-        return;
-    }
-
-    const customerDetails =
-        collectCustomerDetails();
-
-    if (!customerDetails) {
-        return;
-    }
-
-    button.disabled = true;
-    button.textContent =
-        "Creating Order...";
-
-    setMessage(
-        $("customerFormMessage"),
-        ""
-    );
-
-    try {
-
-        /*
-         * Create the order.
-         */
-        const orderData =
-            await apiRequest(
-                "/orders",
-                {
-                    method: "POST",
-                    body: JSON.stringify({
-                        serviceId:
-                            Number(
-                                selectedService.id
-                            ),
-                        quantity,
-                        customerDetails
-                    })
-                }
-            );
-
-        const order =
-            orderData.order ||
-            orderData;
-
-        /*
-         * If backend directly returns a payment/order
-         * object, use it. Otherwise create Razorpay order.
-         */
-        let razorpayOrder =
-            orderData.razorpayOrder ||
-            orderData.paymentOrder ||
-            orderData.razorpay ||
-            null;
-
-        if (!razorpayOrder) {
-
-            const paymentResponse =
-                await apiRequest(
-                    "/payment/create-order",
-                    {
-                        method: "POST",
-                        body: JSON.stringify({
-                            orderId:
-                                order?.id ||
-                                orderData.orderId
-                        })
+                        submitButton.textContent =
+                            "Creating Account...";
                     }
+
+
+                    clearMessage(
+                        registerMessage
+                    );
+
+
+                    const response =
+                        await fetch(
+                            `${API_BASE}/auth/register`,
+                            {
+                                method:
+                                    "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify({
+                                        name,
+                                        email,
+                                        password
+                                    })
+                            }
+                        );
+
+
+                    const data =
+                        await getResponseData(
+                            response
+                        );
+
+
+                    if (!response.ok) {
+
+                        showRegisterMessage(
+                            data.message ||
+                            "Registration failed."
+                        );
+
+                        return;
+                    }
+
+
+                    registerForm.reset();
+
+
+                    showOtpForm(
+                        data.email ||
+                        email
+                    );
+
+
+                    showToast(
+                        data.message ||
+                        "Verification OTP sent."
+                    );
+
+
+                } catch (error) {
+
+                    console.error(
+                        "Registration error:",
+                        error
+                    );
+
+                    showRegisterMessage(
+                        "Unable to connect to the backend. Please try again."
+                    );
+
+                } finally {
+
+                    if (submitButton) {
+
+                        submitButton.disabled =
+                            false;
+
+                        submitButton.textContent =
+                            "Create Account";
+                    }
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           OTP INPUT
+        ================================================= */
+
+        otpInput?.addEventListener(
+            "input",
+            () => {
+
+                otpInput.value =
+                    otpInput.value
+                        .replace(
+                            /\D/g,
+                            ""
+                        )
+                        .slice(
+                            0,
+                            6
+                        );
+
+            }
+        );
+
+
+        /* =================================================
+           VERIFY OTP
+        ================================================= */
+
+        otpForm?.addEventListener(
+            "submit",
+            async event => {
+
+                event.preventDefault();
+
+
+                const email =
+                    sessionStorage.getItem(
+                        "risx_verification_email"
+                    );
+
+                const otp =
+                    otpInput?.value
+                        .trim();
+
+
+                if (!email) {
+
+                    showOtpMessage(
+                        "Verification session expired. Please register again."
+                    );
+
+                    return;
+                }
+
+
+                if (
+                    !/^\d{6}$/.test(
+                        otp || ""
+                    )
+                ) {
+
+                    showOtpMessage(
+                        "Enter a valid 6-digit OTP."
+                    );
+
+                    return;
+                }
+
+
+                try {
+
+                    if (verifyOtpButton) {
+
+                        verifyOtpButton.disabled =
+                            true;
+
+                        verifyOtpButton.textContent =
+                            "Verifying...";
+                    }
+
+
+                    const response =
+                        await fetch(
+                            `${API_BASE}/auth/verify-otp`,
+                            {
+                                method:
+                                    "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify({
+                                        email,
+                                        otp
+                                    })
+                            }
+                        );
+
+
+                    const data =
+                        await getResponseData(
+                            response
+                        );
+
+
+                    if (!response.ok) {
+
+                        showOtpMessage(
+                            data.message ||
+                            "OTP verification failed."
+                        );
+
+                        return;
+                    }
+
+
+                    if (
+                        !data.token ||
+                        !data.user
+                    ) {
+
+                        throw new Error(
+                            "Invalid authentication response from server."
+                        );
+                    }
+
+
+                    saveAuth(
+                        data.token,
+                        data.user
+                    );
+
+
+                    sessionStorage.removeItem(
+                        "risx_verification_email"
+                    );
+
+
+                    updateNavbar();
+
+                    closeAuthModal();
+
+                    loadOrders();
+
+
+                    showToast(
+                        `Welcome, ${currentUser.name}!`
+                    );
+
+
+                } catch (error) {
+
+                    console.error(
+                        "OTP verification error:",
+                        error
+                    );
+
+                    showOtpMessage(
+                        error.message ||
+                        "Unable to verify OTP."
+                    );
+
+                } finally {
+
+                    if (verifyOtpButton) {
+
+                        verifyOtpButton.disabled =
+                            false;
+
+                        verifyOtpButton.textContent =
+                            "Verify Email";
+                    }
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           RESEND OTP
+        ================================================= */
+
+        resendOtpButton?.addEventListener(
+            "click",
+            async () => {
+
+                const email =
+                    sessionStorage.getItem(
+                        "risx_verification_email"
+                    );
+
+
+                if (!email) {
+
+                    showOtpMessage(
+                        "Verification session expired. Please register again."
+                    );
+
+                    return;
+                }
+
+
+                try {
+
+                    resendOtpButton.disabled =
+                        true;
+
+                    resendOtpButton.textContent =
+                        "Sending...";
+
+
+                    const response =
+                        await fetch(
+                            `${API_BASE}/auth/resend-otp`,
+                            {
+                                method:
+                                    "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify({
+                                        email
+                                    })
+                            }
+                        );
+
+
+                    const data =
+                        await getResponseData(
+                            response
+                        );
+
+
+                    if (!response.ok) {
+
+                        throw new Error(
+                            data.message ||
+                            "Unable to resend OTP."
+                        );
+                    }
+
+
+                    showOtpMessage(
+                        data.message ||
+                        "New OTP sent.",
+                        true
+                    );
+
+
+                } catch (error) {
+
+                    console.error(
+                        "Resend OTP error:",
+                        error
+                    );
+
+                    showOtpMessage(
+                        error.message ||
+                        "Unable to resend OTP."
+                    );
+
+                } finally {
+
+                    resendOtpButton.disabled =
+                        false;
+
+                    resendOtpButton.textContent =
+                        "Resend OTP";
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           LOGIN
+        ================================================= */
+
+        loginForm?.addEventListener(
+            "submit",
+            async event => {
+
+                event.preventDefault();
+
+
+                const email =
+                    document.getElementById(
+                        "loginEmail"
+                    )?.value
+                        .trim()
+                        .toLowerCase();
+
+                const password =
+                    document.getElementById(
+                        "loginPassword"
+                    )?.value;
+
+
+                if (
+                    !email ||
+                    !password
+                ) {
+
+                    showLoginMessage(
+                        "Enter your email and password."
+                    );
+
+                    return;
+                }
+
+
+                const submitButton =
+                    document.getElementById(
+                        "loginSubmit"
+                    );
+
+
+                try {
+
+                    if (submitButton) {
+
+                        submitButton.disabled =
+                            true;
+
+                        submitButton.textContent =
+                            "Logging in...";
+                    }
+
+
+                    clearMessage(
+                        loginMessage
+                    );
+
+
+                    const response =
+                        await fetch(
+                            `${API_BASE}/auth/login`,
+                            {
+                                method:
+                                    "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify({
+                                        email,
+                                        password
+                                    })
+                            }
+                        );
+
+
+                    const data =
+                        await getResponseData(
+                            response
+                        );
+
+
+                    if (!response.ok) {
+
+                        showLoginMessage(
+                            data.message ||
+                            "Login failed."
+                        );
+
+                        return;
+                    }
+
+
+                    if (
+                        !data.token ||
+                        !data.user
+                    ) {
+
+                        throw new Error(
+                            "Invalid login response from backend."
+                        );
+                    }
+
+
+                    saveAuth(
+                        data.token,
+                        data.user
+                    );
+
+
+                    loginForm.reset();
+
+                    updateNavbar();
+
+                    closeAuthModal();
+
+                    loadOrders();
+
+
+                    showToast(
+                        `Welcome back, ${currentUser.name}!`
+                    );
+
+
+                } catch (error) {
+
+                    console.error(
+                        "Login error:",
+                        error
+                    );
+
+                    showLoginMessage(
+                        error.message ||
+                        "Unable to connect to the backend."
+                    );
+
+                } finally {
+
+                    if (submitButton) {
+
+                        submitButton.disabled =
+                            false;
+
+                        submitButton.textContent =
+                            "Login";
+                    }
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           LOGOUT
+        ================================================= */
+
+        logoutButton?.addEventListener(
+            "click",
+            () => {
+
+                clearAuth();
+
+                updateNavbar();
+
+                if (ordersContainer) {
+
+                    ordersContainer.innerHTML = `
+                        <div class="glass empty-orders">
+                            <p>
+                                Please login to view your orders.
+                            </p>
+                        </div>
+                    `;
+                }
+
+
+                showToast(
+                    "You have been logged out."
                 );
 
-            razorpayOrder =
-                paymentResponse.order ||
-                paymentResponse.razorpayOrder ||
-                paymentResponse;
-
-        }
-
-        if (
-            !razorpayOrder ||
-            !razorpayOrder.id
-        ) {
-
-            throw new Error(
-                "Payment order was not created."
-            );
-
-        }
-
-        hideModal(
-            $("customerFormModal")
+            }
         );
 
-        openRazorpayCheckout(
-            razorpayOrder,
-            order
-        );
 
-    } catch (error) {
+        /* =================================================
+           LOAD SERVICES
+        ================================================= */
 
-        console.error(
-            "Order creation error:",
-            error
-        );
+        async function loadServices() {
 
-        setMessage(
-            $("customerFormMessage"),
-            error.message ||
-            "Unable to create order."
-        );
+            if (!servicesGrid) {
+                return;
+            }
 
-    } finally {
 
-        button.disabled = false;
-        button.textContent =
-            "Continue to Payment";
+            servicesGrid.innerHTML = `
+                <div class="loading-card">
+                    Loading services...
+                </div>
+            `;
 
-    }
-
-}
-```
-
-);
-
-/* =========================================================
-COLLECT CUSTOMER DETAILS
-========================================================= */
-
-function collectCustomerDetails() {
-
-```
-const details = {};
-
-const fields =
-    document.querySelectorAll(
-        "#dynamicCustomerFields input, " +
-        "#dynamicCustomerFields textarea, " +
-        "#dynamicCustomerFields select"
-    );
-
-for (const field of fields) {
-
-    const value =
-        field.value.trim();
-
-    if (
-        field.required &&
-        !value
-    ) {
-
-        setMessage(
-            $("customerFormMessage"),
-            `${getFieldLabel(field)} is required.`
-        );
-
-        field.focus();
-
-        return null;
-    }
-
-    details[field.name] =
-        value;
-
-}
-
-return details;
-```
-
-}
-
-function getFieldLabel(field) {
-
-```
-const label =
-    document.querySelector(
-        `label[for="${CSS.escape(field.id)}"]`
-    );
-
-return label?.textContent ||
-    field.name ||
-    "This field";
-```
-
-}
-
-/* =========================================================
-RAZORPAY
-========================================================= */
-
-async function openRazorpayCheckout(
-razorpayOrder,
-order
-) {
-
-```
-if (
-    typeof Razorpay ===
-    "undefined"
-) {
-
-    alert(
-        "Razorpay Checkout could not be loaded. Please disable ad/script blocking and try again."
-    );
-
-    return;
-}
-
-const token =
-    localStorage.getItem(
-        "risx_token"
-    );
-
-if (!token) {
-
-    alert(
-        "Your login session has expired. Please login again."
-    );
-
-    openAuth();
-
-    return;
-}
-
-/*
- * IMPORTANT:
- *
- * Razorpay key_id should normally be returned
- * by your backend or made available safely as
- * a public key.
- *
- * The secret key must NEVER be placed here.
- */
-const keyId =
-    razorpayOrder.key_id ||
-    razorpayOrder.key ||
-    razorpayOrder.keyId;
-
-if (!keyId) {
-
-    alert(
-        "Razorpay key ID was not returned by the server."
-    );
-
-    console.error(
-        "Missing Razorpay key ID:",
-        razorpayOrder
-    );
-
-    return;
-}
-
-const options = {
-
-    key: keyId,
-
-    amount:
-        razorpayOrder.amount,
-
-    currency:
-        razorpayOrder.currency ||
-        "INR",
-
-    name:
-        "RISX GTI",
-
-    description:
-        selectedService?.name ||
-        "RISX GTI Service",
-
-    order_id:
-        razorpayOrder.id,
-
-    prefill: {
-
-        name:
-            currentUser?.name ||
-            "",
-
-        email:
-            currentUser?.email ||
-            ""
-
-    },
-
-    theme: {
-        color: "#7c4dff"
-    },
-
-    handler:
-        async function(response) {
 
             try {
 
-                await verifyPayment(
-                    response,
-                    order
+                const response =
+                    await fetch(
+                        `${API_BASE}/services`
+                    );
+
+
+                const data =
+                    await getResponseData(
+                        response
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.message ||
+                        "Unable to load services."
+                    );
+                }
+
+
+                const services =
+                    Array.isArray(
+                        data.services
+                    )
+                        ? data.services
+                        : [];
+
+
+                if (
+                    services.length === 0
+                ) {
+
+                    servicesGrid.innerHTML = `
+                        <div class="loading-card">
+                            No services are available right now.
+                        </div>
+                    `;
+
+                    return;
+                }
+
+
+                servicesGrid.innerHTML =
+                    "";
+
+
+                services.forEach(
+                    service => {
+
+                        const card =
+                            document.createElement(
+                                "article"
+                            );
+
+                        card.className =
+                            "service-card";
+
+
+                        const price =
+                            Number(
+                                service.price ||
+                                0
+                            );
+
+
+                        card.innerHTML = `
+
+                            <div>
+
+                                <h3>
+                                    ${escapeHTML(
+                                        service.name
+                                    )}
+                                </h3>
+
+                                <p>
+                                    ${escapeHTML(
+                                        service.description ||
+                                        "Professional RISX Portal service."
+                                    )}
+                                </p>
+
+                            </div>
+
+
+                            <div class="service-bottom">
+
+                                <div class="service-price">
+                                    ₹${price.toFixed(2)}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="order-btn"
+                                >
+                                    Order
+                                </button>
+
+                            </div>
+                        `;
+
+
+                        card.querySelector(
+                            ".order-btn"
+                        ).addEventListener(
+                            "click",
+                            () => {
+
+                                openOrderModal(
+                                    service
+                                );
+
+                            }
+                        );
+
+
+                        servicesGrid.appendChild(
+                            card
+                        );
+
+                    }
                 );
+
+
+            } catch (error) {
+
+                console.error(
+                    "Services error:",
+                    error
+                );
+
+
+                servicesGrid.innerHTML = `
+                    <div class="loading-card">
+                        Unable to load services.
+                        <br><br>
+                        ${escapeHTML(
+                            error.message
+                        )}
+                    </div>
+                `;
+            }
+
+        }
+
+
+        /* =================================================
+           ORDER MODAL
+        ================================================= */
+
+        function openOrderModal(service) {
+
+            if (!currentUser) {
+
+                openAuthModal();
+
+                showLoginMessage(
+                    "Please login before placing an order."
+                );
+
+                return;
+            }
+
+
+            selectedService =
+                service;
+
+
+            if (orderServiceName) {
+
+                orderServiceName.textContent =
+                    service.name ||
+                    "";
+            }
+
+
+            if (orderServicePrice) {
+
+                orderServicePrice.textContent =
+                    `₹${Number(
+                        service.price || 0
+                    ).toFixed(2)}`;
+            }
+
+
+            customerName.value =
+                currentUser.name || "";
+
+            customerEmail.value =
+                currentUser.email || "";
+
+            customerMobile.value =
+                "";
+
+            customerInstagram.value =
+                "";
+
+            orderQuantity.value =
+                "1";
+
+
+            updateOrderTotal();
+
+            clearMessage(
+                orderMessage
+            );
+
+
+            orderModal?.classList.add(
+                "active"
+            );
+
+            document.body.classList.add(
+                "modal-open"
+            );
+
+        }
+
+
+        function closeOrderModal() {
+
+            orderModal?.classList.remove(
+                "active"
+            );
+
+            document.body.classList.remove(
+                "modal-open"
+            );
+
+            selectedService =
+                null;
+
+        }
+
+
+        closeOrder?.addEventListener(
+            "click",
+            closeOrderModal
+        );
+
+
+        orderModal?.addEventListener(
+            "click",
+            event => {
+
+                if (
+                    event.target ===
+                    orderModal
+                ) {
+
+                    closeOrderModal();
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           ORDER TOTAL
+        ================================================= */
+
+        function updateOrderTotal() {
+
+            if (
+                !selectedService ||
+                !orderQuantity ||
+                !orderTotal
+            ) {
+                return;
+            }
+
+
+            let quantity =
+                Number(
+                    orderQuantity.value
+                );
+
+
+            if (
+                !Number.isInteger(
+                    quantity
+                ) ||
+                quantity < 1
+            ) {
+
+                quantity = 1;
+            }
+
+
+            orderQuantity.value =
+                String(quantity);
+
+
+            const total =
+                Number(
+                    selectedService.price ||
+                    0
+                ) *
+                quantity;
+
+
+            orderTotal.textContent =
+                `₹${total.toFixed(2)}`;
+
+        }
+
+
+        orderQuantity?.addEventListener(
+            "input",
+            updateOrderTotal
+        );
+
+
+        /* =================================================
+           CREATE ORDER
+        ================================================= */
+
+        orderForm?.addEventListener(
+            "submit",
+            async event => {
+
+                event.preventDefault();
+
+
+                if (
+                    !currentUser ||
+                    !selectedService
+                ) {
+
+                    showOrderMessage(
+                        "Please login and select a service."
+                    );
+
+                    return;
+                }
+
+
+                const token =
+                    getToken();
+
+
+                if (!token) {
+
+                    handleExpiredSession();
+
+                    return;
+                }
+
+
+                const name =
+                    customerName.value
+                        .trim();
+
+                const mobile =
+                    customerMobile.value
+                        .trim();
+
+                const instagramUsername =
+                    customerInstagram.value
+                        .trim()
+                        .replace(
+                            /^@/,
+                            ""
+                        );
+
+                const email =
+                    customerEmail.value
+                        .trim()
+                        .toLowerCase();
+
+                const quantity =
+                    Number(
+                        orderQuantity.value
+                    );
+
+
+                if (!name) {
+
+                    showOrderMessage(
+                        "Name is required."
+                    );
+
+                    customerName.focus();
+
+                    return;
+                }
+
+
+                if (!mobile) {
+
+                    showOrderMessage(
+                        "Mobile number is required."
+                    );
+
+                    customerMobile.focus();
+
+                    return;
+                }
+
+
+                if (!instagramUsername) {
+
+                    showOrderMessage(
+                        "Instagram username is required."
+                    );
+
+                    customerInstagram.focus();
+
+                    return;
+                }
+
+
+                if (!email) {
+
+                    showOrderMessage(
+                        "Email address is required."
+                    );
+
+                    customerEmail.focus();
+
+                    return;
+                }
+
+
+                if (
+                    !Number.isInteger(
+                        quantity
+                    ) ||
+                    quantity < 1
+                ) {
+
+                    showOrderMessage(
+                        "Quantity must be at least 1."
+                    );
+
+                    return;
+                }
+
+
+                if (
+                    typeof window.Razorpay !==
+                    "function"
+                ) {
+
+                    showOrderMessage(
+                        "Razorpay Checkout has not loaded. Please refresh the page."
+                    );
+
+                    return;
+                }
+
+
+                try {
+
+                    confirmOrder.disabled =
+                        true;
+
+                    confirmOrder.textContent =
+                        "Creating Order...";
+
+
+                    clearMessage(
+                        orderMessage
+                    );
+
+
+                    /* ================================
+                       CREATE RISX ORDER
+
+                       The uploaded backend requires
+                       name, mobile, instagramUsername
+                       and email for every order.
+                    ================================= */
+
+                    const orderResponse =
+                        await fetch(
+                            `${API_BASE}/orders`,
+                            {
+                                method:
+                                    "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json",
+
+                                    "Authorization":
+                                        `Bearer ${token}`
+                                },
+
+                                body:
+                                    JSON.stringify({
+
+                                        serviceId:
+                                            selectedService.id,
+
+                                        quantity,
+
+                                        customerDetails: {
+
+                                            name,
+
+                                            mobile,
+
+                                            instagramUsername,
+
+                                            email
+                                        }
+                                    })
+                            }
+                        );
+
+
+                    const orderData =
+                        await getResponseData(
+                            orderResponse
+                        );
+
+
+                    if (
+                        orderResponse.status ===
+                        401 ||
+                        orderResponse.status ===
+                        403
+                    ) {
+
+                        handleExpiredSession();
+
+                        return;
+                    }
+
+
+                    if (
+                        !orderResponse.ok
+                    ) {
+
+                        throw new Error(
+                            orderData.message ||
+                            "Failed to create order."
+                        );
+                    }
+
+
+                    const risxOrderId =
+                        orderData.order?.id;
+
+
+                    if (!risxOrderId) {
+
+                        throw new Error(
+                            "Backend did not return a RISX order ID."
+                        );
+                    }
+
+
+                    /*
+                       The /orders route creates a Razorpay
+                       order but does not return keyId.
+
+                       We call create-order to receive the
+                       public Razorpay key required by Checkout.
+                    */
+
+                    confirmOrder.textContent =
+                        "Preparing Payment...";
+
+
+                    const paymentResponse =
+                        await fetch(
+                            `${API_BASE}/payment/create-order`,
+                            {
+                                method:
+                                    "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body:
+                                    JSON.stringify({
+                                        orderId:
+                                            risxOrderId
+                                    })
+                            }
+                        );
+
+
+                    const paymentData =
+                        await getResponseData(
+                            paymentResponse
+                        );
+
+
+                    if (
+                        !paymentResponse.ok
+                    ) {
+
+                        throw new Error(
+                            paymentData.message ||
+                            "Unable to prepare payment."
+                        );
+                    }
+
+
+                    if (
+                        !paymentData.keyId ||
+                        !paymentData.razorpayOrderId
+                    ) {
+
+                        throw new Error(
+                            "Invalid payment response from backend."
+                        );
+                    }
+
+
+                    openRazorpayCheckout(
+                        {
+                            keyId:
+                                paymentData.keyId,
+
+                            razorpayOrderId:
+                                paymentData
+                                    .razorpayOrderId,
+
+                            amount:
+                                paymentData.amount,
+
+                            currency:
+                                paymentData.currency ||
+                                "INR",
+
+                            orderId:
+                                risxOrderId,
+
+                            name,
+
+                            email,
+
+                            mobile
+                        },
+                        token
+                    );
+
+
+                } catch (error) {
+
+                    console.error(
+                        "Create order error:",
+                        error
+                    );
+
+
+                    showOrderMessage(
+                        error.message ||
+                        "Unable to start payment."
+                    );
+
+
+                    confirmOrder.disabled =
+                        false;
+
+                    confirmOrder.textContent =
+                        "Continue to Payment";
+
+                }
+
+            }
+        );
+
+
+        /* =================================================
+           RAZORPAY
+        ================================================= */
+
+        function openRazorpayCheckout(
+            payment,
+            token
+        ) {
+
+            const options = {
+
+                key:
+                    payment.keyId,
+
+                amount:
+                    payment.amount,
+
+                currency:
+                    payment.currency,
+
+                name:
+                    "RISX Portal",
+
+                description:
+                    selectedService?.name ||
+                    "RISX Service",
+
+                order_id:
+                    payment.razorpayOrderId,
+
+
+                prefill: {
+
+                    name:
+                        payment.name,
+
+                    email:
+                        payment.email,
+
+                    contact:
+                        payment.mobile
+                },
+
+
+                notes: {
+
+                    risxOrderId:
+                        String(
+                            payment.orderId
+                        )
+                },
+
+
+                theme: {
+
+                    color:
+                        "#00e5ff"
+                },
+
+
+                handler:
+                    async response => {
+
+                        await verifyPayment(
+                            response,
+                            payment.orderId,
+                            token
+                        );
+
+                    },
+
+
+                modal: {
+
+                    ondismiss:
+                        () => {
+
+                            confirmOrder.disabled =
+                                false;
+
+                            confirmOrder.textContent =
+                                "Continue to Payment";
+
+                            showToast(
+                                "Payment window closed."
+                            );
+                        }
+                }
+            };
+
+
+            const razorpay =
+                new window.Razorpay(
+                    options
+                );
+
+
+            razorpay.on(
+                "payment.failed",
+                response => {
+
+                    console.error(
+                        "Razorpay payment failed:",
+                        response.error
+                    );
+
+
+                    showOrderMessage(
+                        response.error?.description ||
+                        "Payment failed. Please try again."
+                    );
+
+
+                    confirmOrder.disabled =
+                        false;
+
+                    confirmOrder.textContent =
+                        "Continue to Payment";
+
+                }
+            );
+
+
+            razorpay.open();
+
+        }
+
+
+        /* =================================================
+           VERIFY PAYMENT
+
+           Uses authenticated order verification route.
+        ================================================= */
+
+        async function verifyPayment(
+            paymentResponse,
+            orderId,
+            token
+        ) {
+
+            try {
+
+                showToast(
+                    "Payment received. Verifying..."
+                );
+
+
+                const response =
+                    await fetch(
+                        `${API_BASE}/orders/payment/verify`,
+                        {
+                            method:
+                                "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json",
+
+                                "Authorization":
+                                    `Bearer ${token}`
+                            },
+
+                            body:
+                                JSON.stringify({
+
+                                    razorpay_order_id:
+                                        paymentResponse
+                                            .razorpay_order_id,
+
+                                    razorpay_payment_id:
+                                        paymentResponse
+                                            .razorpay_payment_id,
+
+                                    razorpay_signature:
+                                        paymentResponse
+                                            .razorpay_signature,
+
+                                    orderId
+                                })
+                        }
+                    );
+
+
+                const data =
+                    await getResponseData(
+                        response
+                    );
+
+
+                if (
+                    response.status === 401 ||
+                    response.status === 403
+                ) {
+
+                    handleExpiredSession();
+
+                    return;
+                }
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        data.message ||
+                        "Payment verification failed."
+                    );
+                }
+
+
+                showToast(
+                    "Payment successful! Your order is confirmed."
+                );
+
+
+                closeOrderModal();
+
+                await loadOrders();
+
+
+                ordersSection?.scrollIntoView(
+                    {
+                        behavior:
+                            "smooth"
+                    }
+                );
+
 
             } catch (error) {
 
@@ -1816,422 +2408,577 @@ const options = {
                     error
                 );
 
-                alert(
+
+                showOrderMessage(
                     error.message ||
                     "Payment verification failed."
                 );
 
+
+            } finally {
+
+                confirmOrder.disabled =
+                    false;
+
+                confirmOrder.textContent =
+                    "Continue to Payment";
+
             }
 
-        },
+        }
 
-    modal: {
 
-        ondismiss: function() {
+        /* =================================================
+           EXPIRED SESSION
+        ================================================= */
 
-            console.log(
-                "Razorpay checkout closed."
+        function handleExpiredSession() {
+
+            clearAuth();
+
+            updateNavbar();
+
+            closeOrderModal();
+
+            openAuthModal();
+
+            showLoginMessage(
+                "Your session expired. Please login again."
             );
 
         }
 
-    }
 
-};
+        /* =================================================
+           LOAD ORDERS
+        ================================================= */
 
-const checkout =
-    new Razorpay(options);
+        async function loadOrders() {
 
-checkout.on(
-    "payment.failed",
-    function(response) {
+            if (!ordersContainer) {
+                return;
+            }
 
-        console.error(
-            "Razorpay payment failed:",
-            response
-        );
 
-        alert(
-            "Payment failed. Please try again."
-        );
+            const token =
+                getToken();
 
-    }
-);
 
-checkout.open();
-```
+            if (!token) {
 
-}
+                ordersContainer.innerHTML = `
+                    <div class="glass empty-orders">
+                        <p>
+                            Please login to view your orders.
+                        </p>
+                    </div>
+                `;
 
-/* =========================================================
-PAYMENT VERIFY
-========================================================= */
+                return;
+            }
 
-async function verifyPayment(
-razorpayResponse,
-order
-) {
 
-```
-const data =
-    await apiRequest(
-        "/payment/verify",
-        {
-            method: "POST",
-            body: JSON.stringify({
-
-                razorpay_order_id:
-                    razorpayResponse
-                        .razorpay_order_id,
-
-                razorpay_payment_id:
-                    razorpayResponse
-                        .razorpay_payment_id,
-
-                razorpay_signature:
-                    razorpayResponse
-                        .razorpay_signature,
-
-                orderId:
-                    order?.id ||
-                    null
-
-            })
-        }
-    );
-
-alert(
-    data.message ||
-    "Payment successful! Your order has been placed."
-);
-
-await loadOrders();
-
-document
-    .getElementById("orders")
-    ?.scrollIntoView({
-        behavior: "smooth"
-    });
-```
-
-}
-
-/* =========================================================
-ORDERS
-========================================================= */
-
-$("dashboardOrdersButton")?.addEventListener(
-"click",
-async () => {
-
-```
-    show($("orders"));
-
-    $("orders")
-        ?.scrollIntoView({
-            behavior: "smooth"
-        });
-
-    await loadOrders();
-
-}
-```
-
-);
-
-$("refreshOrders")?.addEventListener(
-"click",
-loadOrders
-);
-
-async function loadOrders() {
-
-```
-const token =
-    localStorage.getItem(
-        "risx_token"
-    );
-
-if (!token) return;
-
-const container =
-    $("ordersContainer");
-
-if (!container) return;
-
-container.innerHTML = `
-    <div class="glass empty-state">
-        Loading your orders...
-    </div>
-`;
-
-try {
-
-    const data =
-        await apiRequest(
-            "/orders/my"
-        );
-
-    const orders =
-        Array.isArray(data)
-            ? data
-            : data.orders || [];
-
-    if (!orders.length) {
-
-        container.innerHTML = `
-            <div class="glass empty-state">
-                <i class="fas fa-box-open"></i>
-                <p>No orders yet.</p>
-            </div>
-        `;
-
-        return;
-    }
-
-    container.innerHTML =
-        orders.map(
-            createOrderCard
-        ).join("");
-
-} catch (error) {
-
-    console.error(
-        "Orders error:",
-        error
-    );
-
-    container.innerHTML = `
-        <div class="glass empty-state">
-            <p>
-                Unable to load your orders.
-            </p>
-            <button
-                class="refresh-btn"
-                onclick="loadOrders()">
-                Try Again
-            </button>
-        </div>
-    `;
-
-}
-```
-
-}
-
-function createOrderCard(order) {
-
-```
-const orderNumber =
-    escapeHTML(
-        order.orderNumber ||
-        `#${order.id || ""}`
-    );
-
-const serviceName =
-    escapeHTML(
-        order.service?.name ||
-        "Service"
-    );
-
-const status =
-    escapeHTML(
-        order.status ||
-        "PENDING"
-    );
-
-const paymentStatus =
-    escapeHTML(
-        order.payment?.status ||
-        "PENDING"
-    );
-
-const quantity =
-    Number(order.quantity) || 1;
-
-const total =
-    formatPrice(
-        order.totalAmount
-    );
-
-const date =
-    order.createdAt
-        ? new Date(
-            order.createdAt
-          ).toLocaleString("en-IN")
-        : "Unknown";
-
-return `
-    <article class="glass order-card">
-
-        <div class="order-card-top">
-
-            <div>
-                <div class="order-number">
-                    ${orderNumber}
+            ordersContainer.innerHTML = `
+                <div class="glass empty-orders">
+                    <p>
+                        Loading your orders...
+                    </p>
                 </div>
+            `;
 
-                <small>
-                    ${serviceName}
-                </small>
-            </div>
 
-            <span class="status-badge">
-                ${status}
-            </span>
+            try {
 
-        </div>
+                const response =
+                    await fetch(
+                        `${API_BASE}/orders/my`,
+                        {
+                            headers: {
 
-        <div class="order-card-details">
+                                "Authorization":
+                                    `Bearer ${token}`
+                            }
+                        }
+                    );
 
-            <div>
-                <small>Quantity</small>
-                <strong>${quantity}</strong>
-            </div>
 
-            <div>
-                <small>Total</small>
-                <strong>${total}</strong>
-            </div>
+                const data =
+                    await getResponseData(
+                        response
+                    );
 
-            <div>
-                <small>Payment</small>
-                <strong>${paymentStatus}</strong>
-            </div>
 
-            <div>
-                <small>Date</small>
-                <strong>${escapeHTML(date)}</strong>
-            </div>
+                if (
+                    response.status === 401 ||
+                    response.status === 403
+                ) {
 
-        </div>
+                    clearAuth();
 
-    </article>
-`;
-```
+                    updateNavbar();
 
-}
+                    return;
+                }
 
-/* =========================================================
-ESCAPE HTML
-========================================================= */
 
-function escapeHTML(value) {
+                if (!response.ok) {
 
-```
-return String(value ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-```
+                    throw new Error(
+                        data.message ||
+                        "Failed to load orders."
+                    );
+                }
 
-}
 
-/* =========================================================
-MODAL BACKDROP CLOSE
-========================================================= */
+                renderOrders(
+                    Array.isArray(
+                        data.orders
+                    )
+                        ? data.orders
+                        : []
+                );
 
-document
-.querySelectorAll(".modal-overlay")
-.forEach(modal => {
 
-```
-    modal.addEventListener(
-        "click",
-        event => {
+            } catch (error) {
+
+                console.error(
+                    "Load orders error:",
+                    error
+                );
+
+
+                ordersContainer.innerHTML = `
+                    <div class="glass empty-orders">
+                        <p>
+                            Unable to load your orders.
+                        </p>
+                    </div>
+                `;
+            }
+
+        }
+
+
+        /* =================================================
+           RENDER ORDERS
+        ================================================= */
+
+        function renderOrders(orders) {
+
+            if (!ordersContainer) {
+                return;
+            }
+
 
             if (
-                event.target === modal
+                orders.length === 0
             ) {
 
-                hideModal(modal);
+                ordersContainer.innerHTML = `
+                    <div class="glass empty-orders">
+                        <p>
+                            You have not placed any orders yet.
+                        </p>
+                    </div>
+                `;
+
+                return;
+            }
+
+
+            ordersContainer.innerHTML =
+                "";
+
+
+            orders.forEach(
+                order => {
+
+                    const card =
+                        document.createElement(
+                            "article"
+                        );
+
+                    card.className =
+                        "order-card";
+
+
+                    const status =
+                        String(
+                            order.status ||
+                            "PENDING"
+                        );
+
+                    const normalizedStatus =
+                        status
+                            .toLowerCase();
+
+
+                    const serviceName =
+                        order.service?.name ||
+                        "Unknown Service";
+
+
+                    const total =
+                        Number(
+                            order.totalAmount ||
+                            0
+                        );
+
+
+                    const paymentStatus =
+                        order.payment?.status ||
+                        "PENDING";
+
+
+                    const date =
+                        order.createdAt
+                            ? new Date(
+                                order.createdAt
+                            ).toLocaleString(
+                                "en-IN"
+                            )
+                            : "Unknown";
+
+
+                    card.innerHTML = `
+
+                        <div class="order-top">
+
+                            <div>
+
+                                <div class="order-number">
+                                    ${escapeHTML(
+                                        order.orderNumber ||
+                                        `Order #${order.id}`
+                                    )}
+                                </div>
+
+                                <div class="order-date">
+                                    ${escapeHTML(
+                                        date
+                                    )}
+                                </div>
+
+                            </div>
+
+
+                            <span
+                                class="status status-${escapeHTML(
+                                    normalizedStatus
+                                )}"
+                            >
+                                ${escapeHTML(
+                                    status
+                                )}
+                            </span>
+
+                        </div>
+
+
+                        <div class="order-info">
+
+                            <div>
+
+                                <small>
+                                    Service
+                                </small>
+
+                                <strong>
+                                    ${escapeHTML(
+                                        serviceName
+                                    )}
+                                </strong>
+
+                            </div>
+
+
+                            <div>
+
+                                <small>
+                                    Quantity
+                                </small>
+
+                                <strong>
+                                    ${escapeHTML(
+                                        String(
+                                            order.quantity ||
+                                            1
+                                        )
+                                    )}
+                                </strong>
+
+                            </div>
+
+
+                            <div>
+
+                                <small>
+                                    Payment
+                                </small>
+
+                                <strong>
+                                    ${escapeHTML(
+                                        paymentStatus
+                                    )}
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="order-footer">
+
+                            <span>
+                                Total
+                            </span>
+
+                            <div class="order-total">
+                                ₹${total.toFixed(2)}
+                            </div>
+
+                        </div>
+                    `;
+
+
+                    ordersContainer.appendChild(
+                        card
+                    );
+
+                }
+            );
+
+        }
+
+
+        /* =================================================
+           ORDER EVENTS
+        ================================================= */
+
+        refreshOrders?.addEventListener(
+            "click",
+            loadOrders
+        );
+
+
+        dashboardOrdersButton?.addEventListener(
+            "click",
+            () => {
+
+                ordersSection?.scrollIntoView(
+                    {
+                        behavior:
+                            "smooth"
+                    }
+                );
+
+                loadOrders();
+
+            }
+        );
+
+
+        /* =================================================
+           ESCAPE HTML
+        ================================================= */
+
+        function escapeHTML(value) {
+
+            const element =
+                document.createElement(
+                    "div"
+                );
+
+            element.textContent =
+                String(
+                    value ?? ""
+                );
+
+            return element.innerHTML;
+
+        }
+
+
+        /* =================================================
+           TOAST
+        ================================================= */
+
+        function showToast(message) {
+
+            const oldToast =
+                document.getElementById(
+                    "risxToast"
+                );
+
+            oldToast?.remove();
+
+
+            const toast =
+                document.createElement(
+                    "div"
+                );
+
+
+            toast.id =
+                "risxToast";
+
+            toast.textContent =
+                message;
+
+
+            document.body.appendChild(
+                toast
+            );
+
+
+            setTimeout(
+                () => {
+
+                    toast.remove();
+
+                },
+                3000
+            );
+
+        }
+
+
+        /* =================================================
+           RESTORE SESSION
+        ================================================= */
+
+        async function restoreSession() {
+
+            const token =
+                getToken();
+
+            const storedUser =
+                getStoredUser();
+
+
+            if (
+                !token ||
+                !storedUser
+            ) {
+
+                currentUser = null;
+
+                updateNavbar();
+
+                return;
+            }
+
+
+            currentUser =
+                storedUser;
+
+            updateNavbar();
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        `${API_BASE}/auth/me`,
+                        {
+                            headers: {
+
+                                "Authorization":
+                                    `Bearer ${token}`
+                            }
+                        }
+                    );
+
+
+                const data =
+                    await getResponseData(
+                        response
+                    );
+
+
+                if (
+                    response.status === 401 ||
+                    response.status === 403
+                ) {
+
+                    clearAuth();
+
+                    updateNavbar();
+
+                    return;
+                }
+
+
+                if (
+                    !response.ok ||
+                    !data.user
+                ) {
+
+                    console.warn(
+                        "Session could not be verified."
+                    );
+
+                    return;
+                }
+
+
+                currentUser =
+                    data.user;
+
+
+                localStorage.setItem(
+                    "risx_user",
+                    JSON.stringify(
+                        currentUser
+                    )
+                );
+
+
+                updateNavbar();
+
+                loadOrders();
+
+
+            } catch (error) {
+
+                console.error(
+                    "Session restore error:",
+                    error
+                );
 
             }
 
         }
-    );
 
-});
-```
 
-/* =========================================================
-ESC KEY
-========================================================= */
+        /* =================================================
+           INITIALIZATION
+        ================================================= */
 
-document.addEventListener(
-"keydown",
-event => {
-
-```
-    if (
-        event.key !== "Escape"
-    ) {
-        return;
-    }
-
-    document
-        .querySelectorAll(
-            ".modal-overlay.show"
-        )
-        .forEach(
-            modal =>
-                hideModal(modal)
-        );
-
-}
-```
-
-);
-
-/* =========================================================
-INITIALIZATION
-========================================================= */
-
-async function initializeApp() {
-
-```
-/*
- * Restore cached user first.
- */
-const savedUser =
-    localStorage.getItem(
-        "risx_user"
-    );
-
-if (savedUser) {
-
-    try {
-
-        currentUser =
-            JSON.parse(
-                savedUser
+        document.getElementById(
+            "currentYear"
+        ).textContent =
+            String(
+                new Date().getFullYear()
             );
 
-    } catch {
 
-        currentUser = null;
+        updateNavbar();
+
+        loadServices();
+
+        restoreSession();
+
+
+        console.log(
+            "%cRISX PORTAL",
+            "color:#00E5FF;font-size:24px;font-weight:bold;"
+        );
+
+        console.log(
+            "%cFrontend initialized successfully",
+            "color:#8B5CF6;font-size:14px;"
+        );
 
     }
-
-}
-
-updateAuthUI();
-
-await loadServices();
-
-if (
-    localStorage.getItem(
-        "risx_token"
-    )
-) {
-
-    await loadCurrentUser();
-
-}
-
-
-}
-
-initializeApp();
+);

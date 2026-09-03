@@ -1,788 +1,1057 @@
 <!DOCTYPE html>
-
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-```
-<title>RISX GTI | Secure • Recover • Grow</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-<meta name="description" content="RISX GTI - Professional Digital Solutions, Account Support, Creator Support and Social Media Services.">
+    <meta
+        name="description"
+        content="RISX Portal - Professional Digital Services"
+    >
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <title>RISX Portal | Secure • Recover • Grow</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
 
-<link rel="stylesheet" href="style.css">
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
 
-<script src="https://kit.fontawesome.com/6f5d8b3d4a.js" crossorigin="anonymous"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
 
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-```
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+    <script
+        src="https://checkout.razorpay.com/v1/checkout.js"
+        defer
+    ></script>
 
 </head>
 
 <body>
 
-<div id="loader">
-    <div class="loader-circle"></div>
-    <h2>RISX GTI</h2>
-    <p>Secure • Recover • Grow</p>
-</div>
+    <!-- ================================================= -->
+    <!-- LOADER -->
+    <!-- ================================================= -->
 
-<div id="progressBar"></div>
-<div id="particles"></div>
+    <div id="loader">
 
-<header>
-    <nav class="navbar">
-
-```
-    <a href="#home" class="logo">
-        RISX <span>GTI</span>
-    </a>
-
-    <button class="mobile-menu-btn" id="mobileMenuButton" type="button">
-        <i class="fas fa-bars"></i>
-    </button>
-
-    <ul class="nav-links" id="navLinks">
-        <li><a href="#home">Home</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#services">Services</a></li>
-
-        <li id="ordersNav" style="display:none;">
-            <a href="#orders">My Orders</a>
-        </li>
-
-        <li>
-            <a href="#process">Process</a>
-        </li>
-
-        <li>
-            <a href="#contact">Contact</a>
-        </li>
-    </ul>
-
-    <div class="auth-area">
-
-        <button id="loginButton" class="nav-btn" type="button">
-            <i class="fas fa-user"></i>
-            Login
-        </button>
-
-        <div id="userArea" class="user-menu" style="display:none;">
-
-            <div class="user-avatar">
-                <i class="fas fa-user"></i>
-            </div>
-
-            <span id="navUserName">User</span>
-
-            <button id="logoutButton" type="button">
-                Logout
-            </button>
-
+        <div class="loader-logo">
+            RISX <span>PORTAL</span>
         </div>
 
-    </div>
-
-</nav>
-```
-
-</header>
-
-<section class="hero" id="home">
-
-```
-<div class="hero-content">
-
-    <div class="hero-badge">
-        <span></span>
-        RISX GTI PORTAL
-    </div>
-
-    <h1>
-        Protect Your
-        <span>Digital Presence.</span>
-    </h1>
-
-    <p>
-        Professional digital solutions, account support,
-        account management, and social media services.
-    </p>
-
-    <div class="hero-buttons">
-
-        <a href="https://wa.me/message/CY6DM47JNYZAK1?src=qr"
-           target="_blank"
-           rel="noopener"
-           class="primary-btn">
-
-            <i class="fab fa-whatsapp"></i>
-            WhatsApp
-        </a>
-
-        <a href="https://t.me/risxportal"
-           target="_blank"
-           rel="noopener"
-           class="secondary-btn">
-
-            <i class="fab fa-telegram"></i>
-            Telegram Portal
-        </a>
-
-    </div>
-
-</div>
-```
-
-</section>
-
-<section id="about" class="section">
-
-```
-<h2>About RISX</h2>
-
-<div class="glass about-box">
-
-    <div class="about-icon">
-        <i class="fas fa-shield-halved"></i>
-    </div>
-
-    <p>
-        Hi, I'm <strong>RISX</strong>.
-    </p>
-
-    <p>
-        I have over 5 years of experience helping creators,
-        businesses and users with account support, digital
-        services, account management and social media solutions.
-    </p>
-
-</div>
-```
-
-</section>
-
-<section id="services" class="section">
-
-```
-<h2>Our Services</h2>
-
-<p class="section-subtitle">
-    Choose a service and place your order securely.
-</p>
-
-<div id="servicesGrid" class="services-grid">
-
-    <div class="glass loading-services">
         <div class="loader-circle"></div>
-        <p>Loading services...</p>
-    </div>
 
-</div>
-```
-
-</section>
-
-<section id="dashboard"
-         class="section dashboard-section"
-         style="display:none;">
-
-```
-<h2>My Profile</h2>
-
-<p class="section-subtitle">
-    Manage your RISX GTI account.
-</p>
-
-<div class="dashboard-grid">
-
-    <div class="glass dashboard-card">
-
-        <div class="dashboard-icon">
-            <i class="fas fa-user"></i>
-        </div>
-
-        <h3 id="profileName">User</h3>
-
-        <p id="profileEmail">
-            user@example.com
-        </p>
-
-        <span id="profileRole" class="role-badge">
-            CUSTOMER
-        </span>
+        <p>Loading secure services...</p>
 
     </div>
 
 
-    <div class="glass dashboard-card">
+    <!-- ================================================= -->
+    <!-- BACKGROUND -->
+    <!-- ================================================= -->
 
-        <div class="dashboard-icon">
-            <i class="fas fa-shopping-bag"></i>
-        </div>
+    <div id="particles"></div>
 
-        <h3>My Orders</h3>
-
-        <p>
-            View your recent orders.
-        </p>
-
-        <button id="dashboardOrdersButton"
-                class="dashboard-action"
-                type="button">
-
-            View Orders
-
-        </button>
-
-    </div>
+    <div id="progressBar"></div>
 
 
-    <div class="glass dashboard-card">
+    <!-- ================================================= -->
+    <!-- NAVBAR -->
+    <!-- ================================================= -->
 
-        <div class="dashboard-icon">
-            <i class="fas fa-shield-halved"></i>
-        </div>
+    <header>
 
-        <h3>Secure Account</h3>
+        <nav class="navbar">
 
-        <p>
-            Your account is protected.
-        </p>
+            <a
+                href="#home"
+                class="logo"
+            >
+                RISX <span>PORTAL</span>
+            </a>
 
-        <div class="secure-status">
-            <i class="fas fa-circle-check"></i>
-            Account Active
-        </div>
 
-    </div>
+            <div class="nav-links">
 
-</div>
-```
+                <a href="#home">
+                    Home
+                </a>
 
-</section>
+                <a href="#about">
+                    About
+                </a>
 
-<!-- DYNAMIC CUSTOMER FORM MODAL -->
+                <a href="#services">
+                    Services
+                </a>
 
-<div id="customerFormModal" class="modal-overlay">
+                <a
+                    href="#dashboard"
+                    id="dashboardNav"
+                    class="auth-only"
+                >
+                    Dashboard
+                </a>
 
-```
-<div class="order-modal customer-form-modal">
+                <a
+                    href="#orders"
+                    id="ordersNav"
+                    class="auth-only"
+                >
+                    Orders
+                </a>
 
-    <button id="closeCustomerForm"
-            class="close-modal"
-            type="button">
-        ×
-    </button>
-
-    <div class="modal-icon">
-        <i class="fas fa-clipboard-list"></i>
-    </div>
-
-    <h2 id="customerFormTitle">
-        Customer Information
-    </h2>
-
-    <p id="customerFormSubtitle" class="auth-subtitle">
-        Please provide the required information.
-    </p>
-
-    <form id="customerForm">
-
-        <div id="dynamicCustomerFields"></div>
-
-        <div class="selected-service">
-
-            <div>
-                <div class="selected-service-name">
-                    Selected Service
-                </div>
-
-                <div id="dynamicServiceName">
-                    Service
-                </div>
             </div>
 
-            <div id="dynamicServicePrice"
-                 class="selected-service-price">
-                ₹0
+
+            <div class="nav-right">
+
+                <button
+                    id="loginButton"
+                    class="nav-btn"
+                    type="button"
+                >
+                    Login
+                </button>
+
+
+                <div
+                    id="userArea"
+                    class="user-area"
+                >
+
+                    <span
+                        id="navUserName"
+                    >
+                        User
+                    </span>
+
+                    <button
+                        id="logoutButton"
+                        class="logout-btn"
+                        type="button"
+                    >
+                        Logout
+                    </button>
+
+                </div>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+    <!-- ================================================= -->
+    <!-- HERO -->
+    <!-- ================================================= -->
+
+    <main>
+
+        <section
+            id="home"
+            class="hero"
+        >
+
+            <div class="hero-content">
+
+                <div class="hero-badge">
+                    Secure Digital Services
+                </div>
+
+
+                <h1>
+                    Protect Your
+                    <span>Digital Presence.</span>
+                </h1>
+
+
+                <p>
+                    Professional digital solutions, account
+                    support, creator support and social media
+                    services.
+                </p>
+
+
+                <div class="hero-buttons">
+
+                    <a
+                        href="#services"
+                        class="primary-btn"
+                    >
+                        Explore Services
+                    </a>
+
+
+                    <button
+                        id="heroLoginButton"
+                        class="secondary-btn"
+                        type="button"
+                    >
+                        Get Started
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- ABOUT -->
+        <!-- ================================================= -->
+
+        <section
+            id="about"
+            class="section"
+        >
+
+            <div class="section-heading">
+
+                <span>
+                    ABOUT
+                </span>
+
+                <h2>
+                    About RISX Portal
+                </h2>
+
+            </div>
+
+
+            <div class="glass about-card">
+
+                <p>
+                    RISX Portal provides professional digital
+                    support and online services through a simple
+                    and secure ordering system.
+                </p>
+
+                <p>
+                    Create an account, choose a service, provide
+                    the required information, complete payment and
+                    track your order from your dashboard.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- SERVICES -->
+        <!-- ================================================= -->
+
+        <section
+            id="services"
+            class="section"
+        >
+
+            <div class="section-heading">
+
+                <span>
+                    SERVICES
+                </span>
+
+                <h2>
+                    Available Services
+                </h2>
+
+                <p>
+                    Choose a service and securely place your order.
+                </p>
+
+            </div>
+
+
+            <div
+                id="servicesGrid"
+                class="services-grid"
+            >
+
+                <div class="loading-card">
+                    Loading services...
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- DASHBOARD -->
+        <!-- ================================================= -->
+
+        <section
+            id="dashboard"
+            class="section auth-section"
+        >
+
+            <div class="section-heading">
+
+                <span>
+                    ACCOUNT
+                </span>
+
+                <h2>
+                    Your Dashboard
+                </h2>
+
+            </div>
+
+
+            <div class="dashboard-grid">
+
+                <div class="glass profile-card">
+
+                    <div class="profile-avatar">
+                        <span id="profileInitial">
+                            U
+                        </span>
+                    </div>
+
+
+                    <div>
+
+                        <h3
+                            id="profileName"
+                        >
+                            User
+                        </h3>
+
+                        <p
+                            id="profileEmail"
+                        >
+                        </p>
+
+                        <span
+                            id="profileRole"
+                            class="role-badge"
+                        >
+                            CUSTOMER
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="glass dashboard-action">
+
+                    <h3>
+                        Your Orders
+                    </h3>
+
+                    <p>
+                        View your orders and payment status.
+                    </p>
+
+                    <button
+                        id="dashboardOrdersButton"
+                        class="primary-btn"
+                        type="button"
+                    >
+                        View Orders
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- ORDERS -->
+        <!-- ================================================= -->
+
+        <section
+            id="orders"
+            class="section auth-section"
+        >
+
+            <div class="orders-header">
+
+                <div class="section-heading left-heading">
+
+                    <span>
+                        ORDERS
+                    </span>
+
+                    <h2>
+                        Your Orders
+                    </h2>
+
+                </div>
+
+
+                <button
+                    id="refreshOrders"
+                    class="secondary-small-btn"
+                    type="button"
+                >
+                    Refresh
+                </button>
+
+            </div>
+
+
+            <div
+                id="ordersContainer"
+                class="orders-container"
+            >
+
+                <div class="glass empty-orders">
+
+                    <p>
+                        Please login to view your orders.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================================= -->
+        <!-- PROCESS -->
+        <!-- ================================================= -->
+
+        <section
+            id="process"
+            class="section"
+        >
+
+            <div class="section-heading">
+
+                <span>
+                    PROCESS
+                </span>
+
+                <h2>
+                    How It Works
+                </h2>
+
+            </div>
+
+
+            <div class="process-grid">
+
+                <div class="process-card">
+
+                    <span>
+                        01
+                    </span>
+
+                    <h3>
+                        Login
+                    </h3>
+
+                    <p>
+                        Create or login to your RISX account.
+                    </p>
+
+                </div>
+
+
+                <div class="process-card">
+
+                    <span>
+                        02
+                    </span>
+
+                    <h3>
+                        Choose
+                    </h3>
+
+                    <p>
+                        Select the service you need.
+                    </p>
+
+                </div>
+
+
+                <div class="process-card">
+
+                    <span>
+                        03
+                    </span>
+
+                    <h3>
+                        Details
+                    </h3>
+
+                    <p>
+                        Enter the required customer information.
+                    </p>
+
+                </div>
+
+
+                <div class="process-card">
+
+                    <span>
+                        04
+                    </span>
+
+                    <h3>
+                        Track
+                    </h3>
+
+                    <p>
+                        Complete payment and track your order.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ================================================= -->
+    <!-- FOOTER -->
+    <!-- ================================================= -->
+
+    <footer>
+
+        <div class="footer-logo">
+            RISX <span>PORTAL</span>
+        </div>
+
+        <p>
+            Secure • Recover • Grow
+        </p>
+
+        <p class="copyright">
+            © <span id="currentYear"></span>
+            RISX Portal. All rights reserved.
+        </p>
+
+    </footer>
+
+
+    <!-- ================================================= -->
+    <!-- AUTH MODAL -->
+    <!-- ================================================= -->
+
+    <div
+        id="authModal"
+        class="modal"
+    >
+
+        <div class="modal-box auth-box">
+
+            <button
+                id="closeAuth"
+                class="modal-close"
+                type="button"
+            >
+                ×
+            </button>
+
+
+            <!-- LOGIN -->
+
+            <div
+                id="loginFormContainer"
+                class="auth-form-container"
+            >
+
+                <h2>
+                    Welcome Back
+                </h2>
+
+                <p>
+                    Login to your RISX Portal account.
+                </p>
+
+
+                <form
+                    id="loginForm"
+                    novalidate
+                >
+
+                    <div class="input-group">
+
+                        <label
+                            for="loginEmail"
+                        >
+                            Email
+                        </label>
+
+                        <input
+                            id="loginEmail"
+                            type="email"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label
+                            for="loginPassword"
+                        >
+                            Password
+                        </label>
+
+                        <input
+                            id="loginPassword"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div
+                        id="loginMessage"
+                        class="auth-message"
+                    ></div>
+
+
+                    <button
+                        id="loginSubmit"
+                        class="primary-btn full-btn"
+                        type="submit"
+                    >
+                        Login
+                    </button>
+
+                </form>
+
+
+                <p class="switch-text">
+
+                    Don't have an account?
+
+                    <button
+                        id="showRegister"
+                        type="button"
+                    >
+                        Create Account
+                    </button>
+
+                </p>
+
+            </div>
+
+
+            <!-- REGISTER -->
+
+            <div
+                id="registerFormContainer"
+                class="auth-form-container hidden"
+            >
+
+                <h2>
+                    Create Account
+                </h2>
+
+                <p>
+                    Register and verify your email.
+                </p>
+
+
+                <form
+                    id="registerForm"
+                    novalidate
+                >
+
+                    <div class="input-group">
+
+                        <label
+                            for="registerName"
+                        >
+                            Full Name
+                        </label>
+
+                        <input
+                            id="registerName"
+                            type="text"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label
+                            for="registerEmail"
+                        >
+                            Email
+                        </label>
+
+                        <input
+                            id="registerEmail"
+                            type="email"
+                            autocomplete="email"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label
+                            for="registerPassword"
+                        >
+                            Password
+                        </label>
+
+                        <input
+                            id="registerPassword"
+                            type="password"
+                            minlength="6"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div
+                        id="registerMessage"
+                        class="auth-message"
+                    ></div>
+
+
+                    <button
+                        id="registerSubmit"
+                        class="primary-btn full-btn"
+                        type="submit"
+                    >
+                        Create Account
+                    </button>
+
+                </form>
+
+
+                <p class="switch-text">
+
+                    Already have an account?
+
+                    <button
+                        id="showLogin"
+                        type="button"
+                    >
+                        Login
+                    </button>
+
+                </p>
+
+            </div>
+
+
+            <!-- OTP -->
+
+            <div
+                id="otpFormContainer"
+                class="auth-form-container hidden"
+            >
+
+                <h2>
+                    Verify Email
+                </h2>
+
+                <p
+                    id="otpEmailDisplay"
+                >
+                </p>
+
+
+                <form
+                    id="otpForm"
+                    novalidate
+                >
+
+                    <div class="input-group">
+
+                        <label
+                            for="otpInput"
+                        >
+                            6-Digit OTP
+                        </label>
+
+                        <input
+                            id="otpInput"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength="6"
+                            autocomplete="one-time-code"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div
+                        id="otpMessage"
+                        class="auth-message"
+                    ></div>
+
+
+                    <button
+                        id="verifyOtpButton"
+                        class="primary-btn full-btn"
+                        type="submit"
+                    >
+                        Verify Email
+                    </button>
+
+                </form>
+
+
+                <button
+                    id="resendOtpButton"
+                    class="text-btn"
+                    type="button"
+                >
+                    Resend OTP
+                </button>
+
+
+                <button
+                    id="backToRegister"
+                    class="text-btn"
+                    type="button"
+                >
+                    Back
+                </button>
+
             </div>
 
         </div>
 
-        <div class="quantity-row">
-
-            <label for="dynamicQuantity">
-                Quantity
-            </label>
-
-            <input type="number"
-                   id="dynamicQuantity"
-                   min="1"
-                   value="1"
-                   required>
-
-        </div>
-
-        <div class="order-total">
-
-            <span>Total</span>
-
-            <span id="dynamicOrderTotal">
-                ₹0
-            </span>
-
-        </div>
-
-        <button type="submit"
-                id="customerFormSubmit"
-                class="auth-submit">
-
-            Continue to Payment
-
-        </button>
-
-        <p id="customerFormMessage"
-           class="auth-message"></p>
-
-    </form>
-
-    <p class="form-security-note">
-        Never enter passwords, OTPs, recovery codes,
-        or other secret authentication information.
-    </p>
-
-</div>
-```
-
-</div>
-
-<section id="orders"
-         class="section orders-section"
-         style="display:none;">
-
-```
-<h2>My Orders</h2>
-
-<div class="orders-top">
-
-    <p>Your recent orders</p>
-
-    <button id="refreshOrders"
-            class="refresh-btn"
-            type="button">
-
-        <i class="fas fa-refresh"></i>
-        Refresh
-
-    </button>
-
-</div>
-
-<div id="ordersContainer"
-     class="orders-container">
-
-    <div class="glass">
-        <p>Loading your orders...</p>
     </div>
 
-</div>
-```
 
-</section>
-
-<section class="section">
-
-```
-<h2>Why Choose Us</h2>
-
-<div class="features">
-
-    <div class="glass feature-card">
-        <i class="fas fa-award"></i>
-        <span>5+ Years Experience</span>
-    </div>
-
-    <div class="glass feature-card">
-        <i class="fas fa-bolt"></i>
-        <span>Fast Response</span>
-    </div>
-
-    <div class="glass feature-card">
-        <i class="fas fa-headset"></i>
-        <span>Professional Support</span>
-    </div>
-
-    <div class="glass feature-card">
-        <i class="fas fa-lock"></i>
-        <span>Secure Communication</span>
-    </div>
-
-    <div class="glass feature-card">
-        <i class="fas fa-handshake"></i>
-        <span>Trusted Guidance</span>
-    </div>
-
-    <div class="glass feature-card">
-        <i class="fas fa-globe"></i>
-        <span>Digital Expertise</span>
-    </div>
-
-</div>
-```
-
-</section>
-
-<section id="process" class="section">
-
-```
-<h2>Work Process</h2>
-
-<p class="section-subtitle">
-    Simple, transparent and professional.
-</p>
-
-<div class="timeline">
-
-    <div class="step">
-        <span>01</span>
-        <div>
-            <h3>Contact</h3>
-            <p>Tell us what you need.</p>
-        </div>
-    </div>
-
-    <div class="step">
-        <span>02</span>
-        <div>
-            <h3>Consultation</h3>
-            <p>We understand your situation.</p>
-        </div>
-    </div>
-
-    <div class="step">
-        <span>03</span>
-        <div>
-            <h3>Solution</h3>
-            <p>We provide the required service.</p>
-        </div>
-    </div>
-
-    <div class="step">
-        <span>04</span>
-        <div>
-            <h3>Support</h3>
-            <p>We help you through the process.</p>
-        </div>
-    </div>
-
-</div>
-```
-
-</section>
-
-<section class="stats">
-
-```
-<div>
-    <h2>5+</h2>
-    <p>Years Experience</p>
-</div>
-
-<div>
-    <h2>1000+</h2>
-    <p>Clients</p>
-</div>
-
-<div>
-    <h2>24/7</h2>
-    <p>Support</p>
-</div>
-
-<div>
-    <h2>Fast</h2>
-    <p>Response</p>
-</div>
-```
-
-</section>
-
-<section id="contact" class="section">
-
-```
-<h2>Community</h2>
-
-<p class="section-subtitle">
-    Connect with RISX GTI.
-</p>
-
-<div class="glass contact-box">
-
-    <a href="https://t.me/risxportal"
-       target="_blank"
-       rel="noopener">
-
-        <i class="fab fa-telegram"></i>
-        <span>Telegram Portal</span>
-
-    </a>
-
-    <a href="https://wa.me/message/CY6DM47JNYZAK1?src=qr"
-       target="_blank"
-       rel="noopener">
-
-        <i class="fab fa-whatsapp"></i>
-        <span>WhatsApp</span>
-
-    </a>
-
-</div>
-```
-
-</section>
-
-<footer>
-
-```
-<h2>RISX GTI PORTAL</h2>
-
-<p>Secure • Recover • Grow</p>
-
-<p>RISX</p>
-
-<div class="footer-links">
-
-    <a href="https://wa.me/message/CY6DM47JNYZAK1?src=qr"
-       target="_blank"
-       rel="noopener">
-        WhatsApp
-    </a>
-
-    <a href="https://t.me/risxportal"
-       target="_blank"
-       rel="noopener">
-        Telegram
-    </a>
-
-    <a href="https://youtube.com"
-       target="_blank"
-       rel="noopener">
-        YouTube
-    </a>
-
-</div>
-
-<p class="copyright">
-    © 2026 RISX GTI
-</p>
-```
-
-</footer>
-
-<a href="https://wa.me/message/CY6DM47JNYZAK1?src=qr"
-target="_blank"
-rel="noopener"
-class="floating-whatsapp"
-aria-label="WhatsApp">
-
-```
-<i class="fab fa-whatsapp"></i>
-```
-
-</a>
-
-<a href="https://t.me/risxportal"
-target="_blank"
-rel="noopener"
-class="floating-telegram"
-aria-label="Telegram">
-
-```
-<i class="fab fa-telegram"></i>
-```
-
-</a>
-
-<!-- AUTH MODAL -->
-
-<div id="authModal" class="modal-overlay">
-
-```
-<div class="auth-modal">
-
-    <button id="closeAuth"
-            class="close-modal"
-            type="button">
-        ×
-    </button>
-
-
-    <div id="loginFormContainer">
-
-        <div class="modal-icon">
-            <i class="fas fa-user-lock"></i>
-        </div>
-
-        <h2>Welcome Back</h2>
-
-        <p class="auth-subtitle">
-            Login to your RISX account
-        </p>
-
-        <form id="loginForm">
-
-            <input type="email"
-                   id="loginEmail"
-                   placeholder="Email address"
-                   autocomplete="email"
-                   required>
-
-            <input type="password"
-                   id="loginPassword"
-                   placeholder="Password"
-                   autocomplete="current-password"
-                   required>
-
-            <button type="submit"
-                    class="auth-submit"
-                    id="loginSubmit">
-                Login
+    <!-- ================================================= -->
+    <!-- ORDER MODAL -->
+    <!-- ================================================= -->
+
+    <div
+        id="orderModal"
+        class="modal"
+    >
+
+        <div class="modal-box order-box">
+
+            <button
+                id="closeOrder"
+                class="modal-close"
+                type="button"
+            >
+                ×
             </button>
 
-        </form>
 
-        <p id="loginMessage"
-           class="auth-message"></p>
-
-        <p class="switch-auth">
-            Don't have an account?
-            <button id="showRegister" type="button">
-                Create New
-            </button>
-        </p>
-
-    </div>
+            <h2>
+                Complete Your Order
+            </h2>
 
 
-    <div id="registerFormContainer"
-         style="display:none;">
+            <div class="selected-service">
 
-        <div class="modal-icon">
-            <i class="fas fa-user-plus"></i>
+                <div>
+
+                    <small>
+                        SERVICE
+                    </small>
+
+                    <h3
+                        id="orderServiceName"
+                    >
+                    </h3>
+
+                </div>
+
+
+                <div>
+
+                    <small>
+                        PRICE
+                    </small>
+
+                    <strong
+                        id="orderServicePrice"
+                    >
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <form
+                id="orderForm"
+                novalidate
+            >
+
+                <div class="input-grid">
+
+                    <div class="input-group">
+
+                        <label
+                            for="customerName"
+                        >
+                            Your Name
+                        </label>
+
+                        <input
+                            id="customerName"
+                            type="text"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label
+                            for="customerMobile"
+                        >
+                            Mobile Number
+                        </label>
+
+                        <input
+                            id="customerMobile"
+                            type="tel"
+                            inputmode="tel"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label
+                        for="customerInstagram"
+                    >
+                        Instagram Username
+                    </label>
+
+                    <input
+                        id="customerInstagram"
+                        type="text"
+                        placeholder="@username"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label
+                        for="customerEmail"
+                    >
+                        Email
+                    </label>
+
+                    <input
+                        id="customerEmail"
+                        type="email"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="input-group">
+
+                    <label
+                        for="orderQuantity"
+                    >
+                        Quantity
+                    </label>
+
+                    <input
+                        id="orderQuantity"
+                        type="number"
+                        min="1"
+                        value="1"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="order-total-box">
+
+                    <span>
+                        Total
+                    </span>
+
+                    <strong
+                        id="orderTotal"
+                    >
+                        ₹0.00
+                    </strong>
+
+                </div>
+
+
+                <div
+                    id="orderMessage"
+                    class="auth-message"
+                ></div>
+
+
+                <button
+                    id="confirmOrder"
+                    class="primary-btn full-btn"
+                    type="submit"
+                >
+                    Continue to Payment
+                </button>
+
+            </form>
+
         </div>
 
-        <h2>Create Account</h2>
-
-        <p class="auth-subtitle">
-            Join RISX GTI
-        </p>
-
-        <form id="registerForm">
-
-            <input type="text"
-                   id="registerName"
-                   placeholder="Full Name"
-                   autocomplete="name"
-                   required>
-
-            <input type="email"
-                   id="registerEmail"
-                   placeholder="Email address"
-                   autocomplete="email"
-                   required>
-
-            <input type="password"
-                   id="registerPassword"
-                   placeholder="Password"
-                   autocomplete="new-password"
-                   minlength="6"
-                   required>
-
-            <button type="submit"
-                    class="auth-submit"
-                    id="registerSubmit">
-                Create Account
-            </button>
-
-        </form>
-
-        <p id="registerMessage"
-           class="auth-message"></p>
-
-        <p class="switch-auth">
-            Already have an account?
-            <button id="showLogin" type="button">
-                Login
-            </button>
-        </p>
-
     </div>
 
 
-    <div id="otpFormContainer"
-         style="display:none;">
-
-        <div class="modal-icon">
-            <i class="fas fa-envelope-circle-check"></i>
-        </div>
-
-        <h2>Verify Your Email</h2>
-
-        <p class="auth-subtitle">
-            Enter the 6-digit OTP sent to your email.
-        </p>
-
-        <p id="otpEmailDisplay"
-           class="otp-email"></p>
-
-        <form id="otpForm">
-
-            <input type="text"
-                   id="otpInput"
-                   placeholder="Enter 6-digit OTP"
-                   inputmode="numeric"
-                   autocomplete="one-time-code"
-                   maxlength="6"
-                   pattern="[0-9]{6}"
-                   required>
-
-            <button type="submit"
-                    class="auth-submit"
-                    id="verifyOtpButton">
-                Verify Email
-            </button>
-
-        </form>
-
-        <p id="otpMessage"
-           class="auth-message"></p>
-
-        <button id="resendOtpButton"
-                class="otp-resend-btn"
-                type="button">
-            Resend OTP
-        </button>
-
-        <p class="switch-auth">
-            Wrong email?
-            <button id="backToRegister"
-                    type="button">
-                Go Back
-            </button>
-        </p>
-
-    </div>
-
-</div>
-
-
-</div>
-
-<script src="script.js"></script>
+    <script
+        src="script.js"
+        defer
+    ></script>
 
 </body>
+
 </html>
+
