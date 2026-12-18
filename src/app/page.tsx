@@ -65,10 +65,9 @@ const BENEFITS = [
 
 export default function HomePage() {
   const whatsappUrl =
-    process.env.NEXT_PUBLIC_WHATSAPP_URL ||
-    "https://wa.me/message/CY6DM47JNYZAK1?src=qr";
+    process.env.NEXT_PUBLIC_WHATSAPP_URL || "https://wa.me/14434431135";
   const telegramUrl =
-    process.env.NEXT_PUBLIC_TELEGRAM_URL || "https://t.me/risxportal";
+    process.env.NEXT_PUBLIC_TELEGRAM_URL || "https://t.me/risxplugger";
 
   return (
     <div className="min-h-screen bg-[#f8f8fb] text-[#050505]">
