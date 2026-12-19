@@ -31,24 +31,59 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://risxportal.in";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: "RISX Portal",
   title: {
     default: "RISX Portal — Digital & Social Media Services",
     template: "%s · RISX Portal",
   },
   description:
-    "Simple, secure social media account support, recovery, security, and creator services with Razorpay checkout and online order tracking.",
+    "RISX Portal offers social media account recovery, account security setup, creator support, and digital services with secure Razorpay checkout and live order tracking.",
+  keywords: [
+    "RISX Portal",
+    "risxportal",
+    "risxportal.in",
+    "social media services",
+    "Instagram account recovery",
+    "account support",
+    "creator support",
+    "account security setup",
+    "digital services India",
+  ],
+  authors: [{ name: "RISX Portal", url: siteUrl }],
+  creator: "RISX Portal",
+  publisher: "RISX Portal",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "RISX Portal — Digital & Social Media Services",
     description:
-      "Choose a service, submit your details, pay securely via Razorpay, and track every order online.",
+      "Social media account support, recovery, security, and creator services with Razorpay checkout and online order tracking.",
     url: siteUrl,
     siteName: "RISX Portal",
+    locale: "en_IN",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "RISX Portal — Digital & Social Media Services",
+    description:
+      "Social media account support, recovery, security, and creator services with Razorpay checkout and online order tracking.",
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 export const viewport: Viewport = {
