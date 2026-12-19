@@ -303,6 +303,14 @@ export function AppPortal({ whatsappUrl, telegramUrl }: AppPortalProps) {
         </main>
 
         <footer className="px-5 py-5 text-center text-[12px] text-[#71717f]">
+          <div className="mb-1.5 flex items-center justify-center gap-4 font-medium">
+            <Link href="/services-guide" className="hover:text-[#3b0a6b]">
+              Services Guide
+            </Link>
+            <Link href="/faq" className="hover:text-[#3b0a6b]">
+              FAQ
+            </Link>
+          </div>
           <p>© 2026 RISX Portal · Social media account recovery, security & creator services</p>
         </footer>
 
