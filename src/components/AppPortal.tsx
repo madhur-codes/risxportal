@@ -148,7 +148,7 @@ export function AppPortal({ whatsappUrl, telegramUrl }: AppPortalProps) {
         key: data.keyId,
         amount: Number(data.amount),
         currency: data.currency || "INR",
-        name: "RISX GTI",
+        name: "RISX Portal",
         description: order.service?.name || "Service order",
         order_id: data.razorpayOrderId,
         prefill: { name: user?.name || "", email: user?.email || "" },
@@ -236,7 +236,7 @@ export function AppPortal({ whatsappUrl, telegramUrl }: AppPortalProps) {
           <div className="card-clean w-full rounded-[24px] p-6 text-center sm:p-8">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f2ecf9] px-3 py-1 text-[12px] font-semibold text-[#3b0a6b]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#00e5ff]" aria-hidden="true" />
-              RISX GTI Portal
+              RISX Portal
             </span>
 
             <h1 className="mt-4 text-[28px] font-bold leading-[1.18] tracking-[-0.025em] text-[#050505] sm:text-[32px]">
@@ -295,7 +295,7 @@ export function AppPortal({ whatsappUrl, telegramUrl }: AppPortalProps) {
         </main>
 
         <footer className="py-5 text-center text-[12px] text-[#71717f]">
-          © 2026 RISX GTI
+          © 2026 RISX Portal
         </footer>
 
         <AuthModal />

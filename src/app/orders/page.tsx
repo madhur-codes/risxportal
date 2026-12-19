@@ -82,7 +82,7 @@ export default function OrdersPage() {
         key: data.keyId,
         amount: Number(data.amount),
         currency: data.currency || "INR",
-        name: "RISX GTI",
+        name: "RISX Portal",
         description: order.service?.name || "Service order",
         order_id: data.razorpayOrderId,
         prefill: {

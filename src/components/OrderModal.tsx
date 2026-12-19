@@ -176,7 +176,7 @@ export function OrderModal({ service, onClose, onOrderCreated }: OrderModalProps
         key: data.razorpay.keyId,
         amount: Number(data.razorpay.amount),
         currency: data.razorpay.currency || "INR",
-        name: "RISX GTI",
+        name: "RISX Portal",
         description: service.name,
         order_id: data.razorpay.orderId,
         prefill: {

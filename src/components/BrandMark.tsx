@@ -9,7 +9,7 @@ interface BrandMarkProps {
 
 export function BrandMark({
   href = "/",
-  suffix = "GTI",
+  suffix = "Portal",
   size = "md",
   inverted = false,
 }: BrandMarkProps) {

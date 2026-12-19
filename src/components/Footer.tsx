@@ -26,7 +26,7 @@ export function Footer() {
             Admin
           </Link>
           <span className="text-[13px] font-normal text-[#71717f]">
-            © 2026 RISX GTI
+            © 2026 RISX Portal
           </span>
         </div>
       </div>

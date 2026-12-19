@@ -10,7 +10,7 @@ export async function GET() {
     return NextResponse.json({
       status: "OK",
       database: "connected",
-      service: "RISX GTI API",
+      service: "RISX Portal API",
     });
   } catch (error) {
     console.error("Health check error:", error);

@@ -1,4 +1,4 @@
-# RISX GTI Portal
+# RISX Portal
 
 Full-stack digital and social media services portal built with Next.js App Router, TypeScript, Tailwind CSS, Prisma (PostgreSQL), and Razorpay — designed for fast Vercel deployment with no separate Render backend required.
 

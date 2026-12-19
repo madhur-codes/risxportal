@@ -80,7 +80,7 @@ export default function LoginPage() {
           </ul>
         </div>
 
-        <p className="text-[13px] text-white/55">© 2026 RISX GTI</p>
+        <p className="text-[13px] text-white/55">© 2026 RISX Portal</p>
       </div>
 
       {/* Right Clean Form */}

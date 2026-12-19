@@ -31,17 +31,17 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://risxportal.in";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "RISX GTI — Digital & Social Media Services",
-    template: "%s · RISX GTI",
+    default: "RISX Portal — Digital & Social Media Services",
+    template: "%s · RISX Portal",
   },
   description:
     "Simple, secure social media account support, recovery, security, and creator services with Razorpay checkout and online order tracking.",
   openGraph: {
-    title: "RISX GTI — Digital & Social Media Services",
+    title: "RISX Portal — Digital & Social Media Services",
     description:
       "Choose a service, submit your details, pay securely via Razorpay, and track every order online.",
     url: siteUrl,
-    siteName: "RISX GTI",
+    siteName: "RISX Portal",
     type: "website",
   },
   robots: {
