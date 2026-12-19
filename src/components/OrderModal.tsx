@@ -37,9 +37,10 @@ declare global {
 interface OrderModalProps {
   service: ServiceDTO | null;
   onClose: () => void;
+  onOrderCreated?: () => void;
 }
 
-export function OrderModal({ service, onClose }: OrderModalProps) {
+export function OrderModal({ service, onClose, onOrderCreated }: OrderModalProps) {
   const router = useRouter();
   const { user, openAuthModal } = useAuth();
   const { notify } = useToast();
@@ -89,6 +90,15 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
     setValues((prev) => ({ ...prev, [name]: val }));
   }
 
+  function finishAndNavigate() {
+    onClose();
+    if (onOrderCreated) {
+      onOrderCreated();
+    } else {
+      router.push("/orders");
+    }
+  }
+
   async function verifyPayment(orderId: number, rpRes: RazorpayResponse) {
     try {
       const verifyRes = await fetch("/api/orders/payment/verify", {
@@ -107,13 +117,9 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
         throw new Error(verifyData.message || "Payment verification failed.");
       }
       notify("Payment confirmed! Order is now in progress.", "success");
-      onClose();
-      router.push("/orders");
+      finishAndNavigate();
     } catch (err) {
-      notify(
-        err instanceof Error ? err.message : "Could not verify payment.",
-        "error"
-      );
+      notify(err instanceof Error ? err.message : "Could not verify payment.", "error");
     }
   }
 
@@ -123,7 +129,7 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
     if (!user) {
       onClose();
       openAuthModal("login");
-      notify("Please sign in to place an order.", "info");
+      notify("Please sign in first.", "info");
       return;
     }
 
@@ -146,32 +152,23 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
       if (res.status === 401) {
         onClose();
         openAuthModal("login");
-        notify("Your session expired. Please sign in again.", "error");
+        notify("Session expired. Please sign in again.", "error");
         return;
       }
 
       if (!res.ok) {
         if (data.order) {
-          notify(data.message || "Order saved. Finish payment in My Orders.", "info");
-          onClose();
-          router.push("/orders");
+          notify(data.message || "Order saved. Finish payment in Orders.", "info");
+          finishAndNavigate();
           return;
         }
         setError(data.message || "Unable to create order.");
         return;
       }
 
-      if (!data.razorpay?.orderId || !data.razorpay?.keyId) {
-        notify("Order created. Complete payment in My Orders.", "info");
-        onClose();
-        router.push("/orders");
-        return;
-      }
-
-      if (typeof window.Razorpay === "undefined") {
-        notify("Order saved. Open My Orders to finish payment.", "error");
-        onClose();
-        router.push("/orders");
+      if (!data.razorpay?.orderId || !data.razorpay?.keyId || typeof window.Razorpay === "undefined") {
+        notify("Order saved. Complete payment from the Orders tab.", "info");
+        finishAndNavigate();
         return;
       }
 
@@ -193,9 +190,8 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
         },
         modal: {
           ondismiss: () => {
-            notify("Payment closed. Your order is saved as Pending.", "info");
-            onClose();
-            router.push("/orders");
+            notify("Payment closed. Order saved as Pending.", "info");
+            finishAndNavigate();
           },
         },
       });
@@ -214,7 +210,7 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#050505]/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#050505]/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -223,37 +219,33 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="order-modal-title"
-        className="sheet-in relative max-h-[90vh] w-full max-w-[520px] overflow-y-auto rounded-[18px] border border-[#e6e4ef] bg-white p-6 shadow-[0_24px_60px_rgba(5,5,5,0.18)] sm:p-7"
+        className="sheet-in relative max-h-[92dvh] w-full max-w-[500px] overflow-y-auto rounded-t-[24px] border border-[#e6e4ef] bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-[0_24px_60px_rgba(5,5,5,0.2)] sm:rounded-[20px] sm:p-7"
       >
+        {/* Mobile drag handle indicator */}
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#e5e3ee] sm:hidden" aria-hidden="true" />
+
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-[8px] text-[#71717f] hover:bg-[#f2f0f7] hover:text-[#050505]"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-[#71717f] hover:bg-[#f2f0f7] hover:text-[#050505]"
         >
-          <X className="h-4 w-4" strokeWidth={1.8} />
+          <X className="h-4 w-4" strokeWidth={2} />
         </button>
 
-        <div className="pr-8">
+        <div className="pr-10">
           <p className="text-[12px] font-semibold text-[#3b0a6b]">Place Order</p>
           <h2
             id="order-modal-title"
-            className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-[#050505]"
+            className="mt-0.5 text-[20px] font-bold tracking-[-0.02em] text-[#050505]"
           >
             {service.name}
           </h2>
           {service.description ? (
-            <p className="mt-1 text-[14px] leading-5 text-[#4a4a57]">
+            <p className="mt-1 text-[13px] leading-5 text-[#4a4a57]">
               {service.description}
             </p>
           ) : null}
-        </div>
-
-        <div className="mt-5 flex items-center justify-between rounded-[12px] border border-[#e6e4ef] bg-[#f8f8fb] px-4 py-3">
-          <span className="text-[13px] font-medium text-[#4a4a57]">Price per order</span>
-          <span className="font-mono text-[16px] font-bold text-[#050505] tabular-nums">
-            {formatINR(service.price)}
-          </span>
         </div>
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
@@ -261,7 +253,7 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
             const inputId = `order-field-${field.name}`;
             const val = values[field.name] ?? "";
             const baseInput =
-              "w-full rounded-[10px] border border-[#dad6e6] bg-[#f8f8fb] px-3.5 text-[14px] text-[#050505] placeholder:text-[#71717f] focus:border-[#3b0a6b] focus:bg-white";
+              "w-full rounded-[12px] border border-[#dad6e6] bg-[#f8f8fb] px-3.5 text-[15px] text-[#050505] placeholder:text-[#71717f] focus:border-[#3b0a6b] focus:bg-white sm:text-[14px]";
 
             return (
               <div key={field.name}>
@@ -291,7 +283,7 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
                     required={field.required}
                     value={val}
                     onChange={(e) => setFieldValue(field.name, e.target.value)}
-                    className={`${baseInput} h-11`}
+                    className={`${baseInput} h-12`}
                   >
                     <option value="">Select an option</option>
                     {(field.options ?? []).map((opt, idx) => {
@@ -314,7 +306,7 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
                     step={field.step}
                     placeholder={field.placeholder || ""}
                     onChange={(e) => setFieldValue(field.name, e.target.value)}
-                    className={`${baseInput} h-11`}
+                    className={`${baseInput} h-12`}
                   />
                 )}
               </div>
@@ -322,32 +314,32 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
           })}
 
           <div className="flex items-center justify-between rounded-[12px] border border-[#e6e4ef] bg-[#f8f8fb] px-4 py-3">
-            <span className="text-[13px] font-medium text-[#4a4a57]">Quantity</span>
-            <div className="flex items-center gap-2">
+            <span className="text-[14px] font-medium text-[#4a4a57]">Quantity</span>
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 aria-label="Decrease quantity"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#dad6e6] bg-white text-[#050505] hover:bg-[#f2f0f7]"
+                className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#dad6e6] bg-white text-[#050505]"
               >
-                <Minus className="h-3.5 w-3.5" strokeWidth={2} />
+                <Minus className="h-4 w-4" strokeWidth={2} />
               </button>
-              <span className="w-8 text-center font-mono text-[15px] font-semibold text-[#050505] tabular-nums">
+              <span className="w-6 text-center font-mono text-[15px] font-bold text-[#050505] tabular-nums">
                 {quantity}
               </span>
               <button
                 type="button"
                 aria-label="Increase quantity"
                 onClick={() => setQuantity((q) => Math.min(10, q + 1))}
-                className="flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#dad6e6] bg-white text-[#050505] hover:bg-[#f2f0f7]"
+                className="flex h-9 w-9 items-center justify-center rounded-[10px] border border-[#dad6e6] bg-white text-[#050505]"
               >
-                <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+                <Plus className="h-4 w-4" strokeWidth={2} />
               </button>
             </div>
           </div>
 
           <div className="flex items-center justify-between border-t border-[#e6e4ef] pt-4">
-            <span className="text-[15px] font-medium text-[#4a4a57]">Total amount</span>
+            <span className="text-[15px] font-medium text-[#4a4a57]">Total</span>
             <span className="font-mono text-[22px] font-bold text-[#050505] tabular-nums">
               {formatINR(total)}
             </span>
@@ -362,7 +354,7 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-brand inline-flex h-12 w-full items-center justify-center gap-2 rounded-[10px] text-[15px] font-semibold disabled:opacity-60"
+            className="btn-brand inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] text-[15px] font-semibold disabled:opacity-60"
           >
             {submitting ? (
               <>
@@ -370,13 +362,13 @@ export function OrderModal({ service, onClose }: OrderModalProps) {
                 Opening Razorpay...
               </>
             ) : (
-              "Continue to Payment"
+              `Pay ${formatINR(total)}`
             )}
           </button>
 
           <p className="flex items-center justify-center gap-1.5 text-[12px] text-[#71717f]">
             <ShieldCheck className="h-4 w-4 text-[#16a34a]" strokeWidth={1.8} />
-            100% secure payment via Razorpay
+            Secured by Razorpay
           </p>
         </form>
       </div>

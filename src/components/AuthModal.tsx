@@ -57,7 +57,7 @@ export function AuthModal() {
       setEmail("");
       setPassword("");
       closeAuthModal();
-      notify(isRegister ? "Account created." : "Signed in.", "success");
+      notify(isRegister ? "Account created." : "Welcome back!", "success");
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -67,7 +67,7 @@ export function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#050505]/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#050505]/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAuthModal();
       }}
@@ -76,28 +76,30 @@ export function AuthModal() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-modal-title"
-        className="sheet-in relative w-full max-w-[420px] rounded-[18px] border border-[#e6e4ef] bg-white p-6 shadow-[0_24px_60px_rgba(5,5,5,0.18)] sm:p-7"
+        className="sheet-in relative w-full max-w-[420px] rounded-t-[24px] border border-[#e6e4ef] bg-white p-6 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-[0_24px_60px_rgba(5,5,5,0.2)] sm:rounded-[20px] sm:p-7"
       >
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-[#e5e3ee] sm:hidden" aria-hidden="true" />
+
         <button
           type="button"
           onClick={closeAuthModal}
           aria-label="Close"
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-[8px] text-[#71717f] hover:bg-[#f2f0f7] hover:text-[#050505]"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-[#71717f] hover:bg-[#f2f0f7] hover:text-[#050505]"
         >
-          <X className="h-4 w-4" strokeWidth={1.8} />
+          <X className="h-4 w-4" strokeWidth={2} />
         </button>
 
-        <div className="mb-6">
+        <div className="mb-5 pr-8">
           <h2
             id="auth-modal-title"
             className="text-[22px] font-bold tracking-[-0.02em] text-[#050505]"
           >
-            {isRegister ? "Create an account" : "Welcome back"}
+            {isRegister ? "Create account" : "Sign in"}
           </h2>
           <p className="mt-1 text-[14px] text-[#4a4a57]">
             {isRegister
-              ? "Sign up in seconds to order services and track progress."
-              : "Sign in to place orders and check your order status."}
+              ? "Takes a few seconds — no OTP needed."
+              : "Access services, orders, and support."}
           </p>
         </div>
 
@@ -117,8 +119,8 @@ export function AuthModal() {
                 minLength={2}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Enter your full name"
-                className="h-11 w-full rounded-[10px] border border-[#dad6e6] bg-[#f8f8fb] px-3.5 text-[14px] text-[#050505] placeholder:text-[#71717f] focus:border-[#3b0a6b] focus:bg-white"
+                placeholder="Enter your name"
+                className="h-12 w-full rounded-[12px] border border-[#dad6e6] bg-[#f8f8fb] px-3.5 text-[15px] text-[#050505] placeholder:text-[#71717f] focus:border-[#3b0a6b] focus:bg-white sm:text-[14px]"
               />
             </div>
           ) : null}
@@ -128,7 +130,7 @@ export function AuthModal() {
               htmlFor="modal-email"
               className="mb-1.5 block text-[13px] font-medium text-[#050505]"
             >
-              Email address
+              Email
             </label>
             <input
               id="modal-email"
@@ -137,7 +139,7 @@ export function AuthModal() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="h-11 w-full rounded-[10px] border border-[#dad6e6] bg-[#f8f8fb] px-3.5 text-[14px] text-[#050505] placeholder:text-[#71717f] focus:border-[#3b0a6b] focus:bg-white"
+              className="h-12 w-full rounded-[12px] border border-[#dad6e6] bg-[#f8f8fb] px-3.5 text-[15px] text-[#050505] placeholder:text-[#71717f] focus:border-[#3b0a6b] focus:bg-white sm:text-[14px]"
             />
           </div>
 
@@ -155,8 +157,8 @@ export function AuthModal() {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={isRegister ? "Minimum 6 characters" : "Enter your password"}
-              className="h-11 w-full rounded-[10px] border border-[#dad6e6] bg-[#f8f8fb] px-3.5 text-[14px] text-[#050505] placeholder:text-[#71717f] focus:border-[#3b0a6b] focus:bg-white"
+              placeholder={isRegister ? "Minimum 6 characters" : "Enter password"}
+              className="h-12 w-full rounded-[12px] border border-[#dad6e6] bg-[#f8f8fb] px-3.5 text-[15px] text-[#050505] placeholder:text-[#71717f] focus:border-[#3b0a6b] focus:bg-white sm:text-[14px]"
             />
           </div>
 
@@ -169,12 +171,12 @@ export function AuthModal() {
           <button
             type="submit"
             disabled={submitting}
-            className="btn-brand inline-flex h-11 w-full items-center justify-center gap-2 rounded-[10px] text-[14px] font-semibold disabled:opacity-60"
+            className="btn-brand inline-flex h-12 w-full items-center justify-center gap-2 rounded-[12px] text-[15px] font-semibold disabled:opacity-60"
           >
             {submitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2} />
-                {isRegister ? "Creating account..." : "Signing in..."}
+                {isRegister ? "Creating..." : "Signing in..."}
               </>
             ) : isRegister ? (
               "Create Account"
@@ -185,13 +187,13 @@ export function AuthModal() {
         </form>
 
         <p className="mt-5 text-center text-[13px] text-[#4a4a57]">
-          {isRegister ? "Already have an account?" : "New to RISX GTI?"}{" "}
+          {isRegister ? "Already have an account?" : "New here?"}{" "}
           <button
             type="button"
             onClick={() => openAuthModal(isRegister ? "login" : "register")}
             className="font-semibold text-[#3b0a6b] hover:underline"
           >
-            {isRegister ? "Sign in" : "Create an account"}
+            {isRegister ? "Sign in" : "Create account"}
           </button>
         </p>
       </div>

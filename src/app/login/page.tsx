@@ -43,8 +43,8 @@ export default function LoginPage() {
       }
 
       setUser(data.user);
-      notify(isRegister ? "Account created." : "Signed in.", "success");
-      router.push(data.user?.role === "ADMIN" ? "/admin" : "/orders");
+      notify(isRegister ? "Account created." : "Welcome back!", "success");
+      router.push(data.user?.role === "ADMIN" ? "/admin" : "/");
     } catch {
       setError("Network error. Please try again.");
     } finally {
