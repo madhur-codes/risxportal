@@ -11,12 +11,14 @@ import {
   Loader2,
   LogOut,
   MessageCircle,
+  Moon,
   Package,
   RefreshCw,
   Search,
   Send,
   Shield,
   ShieldCheck,
+  Sun,
   User as UserIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -28,6 +30,8 @@ import { useAuth } from "./AuthProvider";
 import { BrandMark } from "./BrandMark";
 import { OrderModal } from "./OrderModal";
 import { OrderStatusBadge, PaymentStatusBadge } from "./StatusBadge";
+import { useTheme } from "./ThemeProvider";
+import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./ToastProvider";
 
 type AppTab = "home" | "services" | "orders" | "help";
@@ -61,6 +65,7 @@ interface AppPortalProps {
 
 export function AppPortal({ whatsappUrl, telegramUrl }: AppPortalProps) {
   const { user, loading: authLoading, openAuthModal, logout } = useAuth();
+  const { theme, setTheme } = useTheme();
   const { notify } = useToast();
 
   const [tab, setTab] = useState<AppTab>("home");
@@ -223,13 +228,16 @@ export function AppPortal({ whatsappUrl, telegramUrl }: AppPortalProps) {
       <div className="hero-soft-bg flex min-h-[100dvh] flex-col justify-between">
         <header className="mx-auto flex h-16 w-full max-w-[1040px] items-center justify-between px-5">
           <BrandMark href="/" />
-          <button
-            type="button"
-            onClick={() => openAuthModal("login")}
-            className="btn-outline inline-flex h-10 items-center rounded-[10px] px-4 text-[14px] font-semibold"
-          >
-            Sign in
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <button
+              type="button"
+              onClick={() => openAuthModal("login")}
+              className="btn-outline inline-flex h-9 items-center rounded-[10px] px-4 text-[14px] font-semibold"
+            >
+              Sign in
+            </button>
+          </div>
         </header>
 
         <main className="mx-auto flex w-full max-w-[460px] flex-1 flex-col items-center justify-center px-5 py-8">
@@ -358,6 +366,7 @@ export function AppPortal({ whatsappUrl, telegramUrl }: AppPortalProps) {
           </nav>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             {user.role === "ADMIN" ? (
               <Link
                 href="/admin"
@@ -873,6 +882,40 @@ export function AppPortal({ whatsappUrl, telegramUrl }: AppPortalProps) {
             <h1 className="text-[24px] font-bold tracking-[-0.02em] text-[#050505]">
               Help & Account
             </h1>
+
+            {/* Appearance Toggle */}
+            <div className="card-clean flex items-center justify-between gap-4 rounded-[16px] p-4 sm:p-5">
+              <div>
+                <p className="text-[15px] font-semibold text-[#050505]">Appearance</p>
+                <p className="text-[13px] text-[#71717f]">Choose light or dark mode</p>
+              </div>
+              <div className="flex items-center gap-1 rounded-[10px] border border-[#e6e4ef] bg-[#f2f0f7] p-1">
+                <button
+                  type="button"
+                  onClick={() => setTheme("light")}
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-semibold transition-colors ${
+                    theme === "light"
+                      ? "bg-[#3b0a6b] text-white"
+                      : "text-[#4a4a57] hover:text-[#050505]"
+                  }`}
+                >
+                  <Sun className="h-3.5 w-3.5" strokeWidth={2} />
+                  Light
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme("dark")}
+                  className={`inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-semibold transition-colors ${
+                    theme === "dark"
+                      ? "bg-[#00e5ff] text-[#050505]"
+                      : "text-[#4a4a57] hover:text-[#050505]"
+                  }`}
+                >
+                  <Moon className="h-3.5 w-3.5" strokeWidth={2} />
+                  Dark
+                </button>
+              </div>
+            </div>
 
             {/* Direct Contact Cards */}
             <div className="grid gap-3 sm:grid-cols-2">

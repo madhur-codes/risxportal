@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import { BrandMark } from "@/components/BrandMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useToast } from "@/components/ToastProvider";
 
 export default function LoginPage() {
@@ -84,7 +85,10 @@ export default function LoginPage() {
       </div>
 
       {/* Right Clean Form */}
-      <div className="flex flex-col items-center justify-center px-6 py-12">
+      <div className="relative flex flex-col items-center justify-center px-6 py-12">
+        <div className="absolute right-5 top-5">
+          <ThemeToggle />
+        </div>
         <div className="mb-8 lg:hidden">
           <BrandMark href="/" />
         </div>

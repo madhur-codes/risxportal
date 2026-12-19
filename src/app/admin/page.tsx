@@ -24,6 +24,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { BrandMark } from "@/components/BrandMark";
 import { ServiceEditorModal } from "@/components/ServiceEditorModal";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/StatusBadge";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useToast } from "@/components/ToastProvider";
 import type {
   DashboardStats,
@@ -340,6 +341,7 @@ export default function AdminPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <button
               type="button"
               onClick={loadAll}

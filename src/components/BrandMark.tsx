@@ -39,13 +39,13 @@ export function BrandMark({
       <span
         className={`font-brand leading-none font-bold tracking-[0.03em] ${
           size === "sm" ? "text-[15px]" : "text-[17px]"
-        } ${inverted ? "text-white" : "text-[#050505]"}`}
+        } ${inverted ? "text-white" : "brand-wordmark"}`}
       >
         RISX
         {suffix ? (
           <span
             className={`ml-1 font-semibold ${
-              inverted ? "text-[#00e5ff]" : "text-[#3b0a6b]"
+              inverted ? "text-[#00e5ff]" : "brand-suffix"
             }`}
           >
             {suffix}
